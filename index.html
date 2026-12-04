@@ -1,4 +1,4 @@
-<html lang="en" data-theme="classic"><head>
+<html lang="en" data-theme="classic" class="lichess-piece-set"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="./chessonlogo.png">
@@ -9,11 +9,20 @@ try {
  root.dataset.theme = localStorage.getItem("chesson-board-theme") || "classic";
  root.classList.toggle("dark-mode", localStorage.getItem("chesson-color-mode") === "dark");
 } catch {}
+if (localStorage.getItem("chesson-banned") === "true") {
+    window.addEventListener("DOMContentLoaded", () => {
+        document.body.innerHTML = `
+            <h1>Access denied</h1>
+            <p>You have been banned from ChessOn.</p>
+        `;
+    });
+}
 </script>
 <style>
 :root{
  color-scheme:light;
- --bg:#f5f5f2;--panel:#ffffff;--panel2:#f0eee8;--text:#242321;--muted:#77736b;
+ --bg:#f5f5f2;--panel:#ffffff;--panel2:#f0eee8;--t
+ "?ext:#242321;--muted:#77736b;
  --accent:#e5b400;--accent2:#f4d35e;--accent-text:#9a7600;--board-border:#d8d2c5;
  --soft:#f5f3ed;--line:#e5e1d8;--move-stripe:#ebe8df;--material-edge:#16834a;
  --sidebar:#fff;--sidebar-text:#555149;--sidebar-active:#fff4c7;--sidebar-active-text:#5b4700;
@@ -41,8 +50,15 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,S
 button,input{font:inherit}
 button{border:0;border-radius:7px;padding:10px 14px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:650}
 button:hover{filter:brightness(1.15)}
+.premove-setting{margin:12px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.premove-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;margin:0}
+.premove-toggle input{width:18px;height:18px;accent-color:#e5b400;flex:0 0 auto}
+.premove-toggle span{display:flex;flex-direction:column;gap:3px}
+.premove-toggle small{font-size:12px;color:var(--muted);font-weight:400}
 button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:var(--accent);color:#24200f}
+/* These controls stay yellow with black text in both light and dark mode. */
+.primary,#createRoomBtn,#randomMatchBtn,#startBtn,.colors button{background-color:#e5b400 !important;color:#000000 !important;}
 .active{outline:2px solid var(--accent)}
 header{display:none}
 .brand{font-size:24px;font-weight:850;letter-spacing:-1px;color:white}
@@ -150,6 +166,18 @@ footer{max-width:1320px;margin:0 auto;padding:0 20px 24px;color:var(--muted);fon
 .sidebar-note{margin-top:auto;font-size:11px;color:var(--muted);padding:10px 12px}
 .page{display:none;max-width:1000px;margin:48px auto;padding:0 24px}.page.visible{display:block}.hub-title{font-size:34px;margin:0 0 8px}.hub-sub{color:var(--muted);margin:0 0 26px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.choice-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;min-height:170px;text-align:left}.choice-card strong{display:block;font-size:22px;margin-bottom:8px}.choice-card span{color:var(--muted);font-weight:400}
 .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+#specialInstructionsPage .instruction-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+#specialInstructionsPage .instruction-choice{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;text-align:left;color:var(--text);min-height:105px;font-size:17px;font-weight:800}
+#specialInstructionsPage .instruction-choice:hover{border-color:var(--accent-text)}
+#specialInstructionsPage .instruction-detail{position:static;width:100%;max-width:900px;max-height:none;overflow:visible;margin:0;padding:0;background:transparent;color:var(--text);border:0;border-radius:0;line-height:1.75;box-shadow:none}
+#specialInstructionsPage .instruction-detail h2{margin:0 0 18px;font-size:30px}
+#specialInstructionsPage .instruction-detail h3{margin:26px 0 10px;font-size:19px}
+#specialInstructionsPage .instruction-detail p{max-width:850px}
+#specialInstructionsPage .instruction-detail ul{padding-left:24px}
+#specialInstructionsPage .instruction-detail li{margin:10px 0}
+#specialInstructionsPage .instruction-detail[hidden]{display:none}
+#specialInstructionsPage .instruction-back{margin-top:16px}
+#specialInstructionsPage .instruction-detail li{margin:8px 0}
 .theme-card{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;text-align:left}
 .theme-card.active{border-color:var(--accent-text);outline:0}
 .theme-options button.active{outline-color:var(--accent-text)}
@@ -211,14 +239,32 @@ html.lichess-piece-set .next-square.selected .piece-image{transform:translateY(-
 html:not(.lichess-piece-set) .drag-ghost,html:not(.lichess-piece-set) .next-drag-ghost{transform:translate(-50%,-50%) scale(1.573)}
 html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{transform:translate(-50%,-50%) scale(1.144)}
 </style>
+<style>
+#chessonAdmin{width:min(700px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 16px 64px #0006}
+#chessonAdmin::backdrop{background:#0009}
+#chessonAdmin [hidden]{display:none!important}
+#chessonAdmin .admin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#chessonAdmin .admin-header{justify-content:space-between;margin-bottom:14px}
+#chessonAdmin h2,#chessonAdmin h3{margin:0}
+#chessonAdmin section{display:grid;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#chessonAdmin input,#chessonAdmin select{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-width:0}
+#chessonAdmin .admin-row input{flex:1;min-width:100px}
+#chessonAdmin .admin-muted{color:var(--muted);overflow-wrap:anywhere}
+#chessonAdmin .admin-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,320px);aspect-ratio:1;overflow:hidden;border-radius:5px}
+#chessonAdmin .admin-board span{display:grid;place-items:center;font:clamp(16px,5vw,32px)/1 'Segoe UI Symbol',serif;color:#171717}
+#chessonAdmin .admin-light{background:var(--light)}
+#chessonAdmin .admin-dark{background:var(--dark)}
+#chessonAdmin button:disabled{opacity:.5;cursor:not-allowed}
+</style>
 </head>
 <body>
 <aside class="left-sidebar">
  <div class="sidebar-logo">Chess<span>On</span></div>
  <nav class="sidebar-nav">
   <button id="navPlay" class="active">♟ &nbsp; Play</button>
-  <button id="navThemes">▦ &nbsp; Themes</button>
-  <button id="navNextMove">➜ &nbsp; Next Move</button>
+  <button id="navThemes" class="">▦ &nbsp; Themes</button>
+  <button id="navNextMove" class="">➜ &nbsp; Next Move</button>
+  <button id="navSpecialInstructions" class="">✦ &nbsp; Special Instructions</button>
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
@@ -226,10 +272,10 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
  <h1 class="hub-title">Play ChessOn</h1>
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
-  <button class="choice-card" id="onlineChoice" aria-controls="onlineLobby" aria-expanded="false"><strong>Online</strong><span>Invite a friend or find a random opponent.</span></button>
+  <button class="choice-card" id="onlineChoice" aria-controls="onlineLobby" aria-expanded="true"><strong>Online</strong><span>Invite a friend or find a random opponent.</span></button>
   <button class="choice-card" id="aiChoice"><strong>Play vs AI</strong><span>Start a game against the ChessOn AI.</span></button>
  </div>
- <div class="setup" id="onlineLobby" hidden="">
+ <div class="setup" id="onlineLobby">
   <label><input type="checkbox" id="allowSuggestions"> Allow Next Move suggestions for both players in your invite room</label>
   <div class="online-actions">
    <button class="primary" id="createRoomBtn" type="button">Create invite room</button>
@@ -252,7 +298,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
  <div class="theme-options" role="group" aria-label="App appearance">
   <strong>App appearance</strong>
   <button type="button" id="lightModeBtn" class="active" aria-pressed="true">Light mode</button>
-  <button type="button" id="darkModeBtn" aria-pressed="false">Dark mode</button>
+  <button type="button" id="darkModeBtn" aria-pressed="false" class="">Dark mode</button>
  </div>
  <div class="theme-grid" id="themeGrid" role="group" aria-label="Board theme">
   <button type="button" class="theme-card active" data-theme="classic" aria-pressed="true">
@@ -304,14 +350,14 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <h2 class="section-title" id="pieceSetTitle">Piece sets</h2>
    <p class="hub-sub">Choose the style of chess pieces used across ChessOn.</p>
    <div class="piece-set-grid" id="pieceSetGrid" role="group" aria-label="Chess piece set">
-    <button type="button" class="piece-set-card active" data-piece-set="chesson" aria-pressed="true">
+    <button type="button" class="piece-set-card" data-piece-set="chesson" aria-pressed="false">
      <div class="piece-set-preview" aria-hidden="true">
       <img src="./WRook.png" alt=""><img src="./WHorse.png" alt=""><img src="./WBishop.png" alt=""><img src="./WQueen.png" alt=""><img src="./Wking.png" alt=""><img src="./WPawn.png" alt="">
       <img src="./BRook.png" alt=""><img src="./BHorse.png" alt=""><img src="./BBishop.png" alt=""><img src="./BQueen.png" alt=""><img src="./Bking.png" alt=""><img src="./BPawn.png" alt="">
      </div>
      <strong>ChessOn</strong><span>Original ChessOn pieces</span>
     </button>
-    <button type="button" class="piece-set-card" data-piece-set="lichess" aria-pressed="false">
+    <button type="button" class="piece-set-card active" data-piece-set="lichess" aria-pressed="true">
      <div class="piece-set-preview" aria-hidden="true">
       <img src="./wR.svg" alt=""><img src="./wN.svg" alt=""><img src="./wB.svg" alt=""><img src="./wQ.svg" alt=""><img src="./wK.svg" alt=""><img src="./wP.svg" alt="">
       <img src="./bR.svg" alt=""><img src="./bN.svg" alt=""><img src="./bB.svg" alt=""><img src="./bQ.svg" alt=""><img src="./bK.svg" alt=""><img src="./bP.svg" alt="">
@@ -322,19 +368,104 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
   </section>
  </section>
 
+<section class="page" id="specialInstructionsPage">
+ <h1 class="hub-title">Special Instructions</h1>
+ <p class="hub-sub">Choose a guide to learn more about ChessOn.</p>
+ <div class="instruction-buttons" id="instructionButtons">
+  <button type="button" class="instruction-choice" id="arrowInstructionBtn">Arrow Instruction</button>
+  <button type="button" class="instruction-choice" id="gameInstructionBtn">Game Rules</button>
+  <button type="button" class="instruction-choice" id="openingsInstructionBtn">Openings Instructions</button>
+  <button type="button" class="instruction-choice" id="premoveInstructionBtn">Premove Instructions</button>
+ </div>
+ <section class="instruction-detail" id="arrowInstructionDetail" hidden="">
+  <h2>Arrow Instruction</h2>
+  <p>Arrows help you mark squares and show the moves or ideas you are thinking about.</p>
+  <ul>
+   <li><strong>Draw an arrow:</strong> Hold <strong>Shift</strong> and drag from one square to another.</li>
+   <li><strong>Alternative:</strong> Right-click and drag from the starting square to the destination square.</li>
+   <li><strong>Remove arrows:</strong> Right-click a piece or hold Shift and click a piece to clear arrows touching that square.</li>
+   <li><strong>Multiple arrows:</strong> Draw more arrows to show several ideas at once. Draw the same arrow again to toggle it off.</li>
+  </ul>
+  <p>Arrows are visual guides only. They do not move pieces or change the position.</p>
+  <button type="button" class="instruction-back" id="arrowInstructionBack">Back</button>
+ </section>
+ <section class="instruction-detail" id="gameInstructionDetail" hidden="">
+  <h2>Game Rules</h2>
+  <p>Chess is a two-player strategy game. One player controls White and the other controls Black. White always makes the first move, then players take turns making one move at a time. The goal is to checkmate your opponent's king.</p>
+  <h3>How each piece moves</h3>
+  <ul>
+   <li><strong>Pawn:</strong> Moves forward one square. On its first move, it may move forward two squares if both squares are empty. Pawns capture one square diagonally forward, not straight ahead.</li>
+   <li><strong>Rook:</strong> Moves any number of empty squares horizontally or vertically. It cannot jump over pieces.</li>
+   <li><strong>Horse (Knight):</strong> Moves in an L-shape: two squares in one direction and one square sideways. It is the only piece that can jump over other pieces.</li>
+   <li><strong>Bishop:</strong> Moves any number of empty squares diagonally. A bishop stays on the same colour squares for the whole game.</li>
+   <li><strong>Queen:</strong> Moves any number of empty squares horizontally, vertically, or diagonally. It combines the movement of a rook and bishop.</li>
+   <li><strong>King:</strong> Moves one square in any direction. The king is never allowed to move onto a square attacked by an opponent's piece.</li>
+  </ul>
+  <h3>Check and checkmate</h3>
+  <ul>
+   <li><strong>Check:</strong> Your king is being attacked. You must make a move that stops the check. You can move the king, capture the attacking piece, or block the attack when possible.</li>
+   <li><strong>Checkmate:</strong> Your king is in check and there is no legal move to escape. The game ends immediately, and the player giving checkmate wins.</li>
+   <li><strong>You cannot leave your king in check:</strong> A move is illegal if it exposes your own king to attack or leaves it attacked.</li>
+  </ul>
+  <h3>Special moves</h3>
+  <ul>
+   <li><strong>Castling:</strong> A special move with your king and one rook. The king moves two squares toward the rook, and the rook moves to the square beside the king. Castling is allowed only if neither piece has moved, the squares between them are empty, the king is not currently in check, and the king does not cross or land on an attacked square.</li>
+   <li><strong>En passant:</strong> A special pawn capture. If an opponent's pawn moves two squares forward from its starting square and finishes directly beside your pawn, your pawn may capture it diagonally as if it had moved only one square. You must do this immediately on your very next move; otherwise, the opportunity disappears.</li>
+   <li><strong>Promotion:</strong> When a pawn reaches the last rank (the opposite end of the board), it must be promoted to a queen, rook, bishop, or horse (knight). You do not have to choose a queen, although it is usually the strongest choice.</li>
+  </ul>
+  <h3>Draws and other ways a game can end</h3>
+  <ul>
+   <li><strong>Stalemate:</strong> The player whose turn it is has no legal moves, but their king is not in check. The game is a draw.</li>
+   <li><strong>Insufficient material:</strong> Neither player has enough pieces to possibly deliver checkmate, so the game is drawn.</li>
+   <li><strong>Threefold repetition:</strong> The same position occurs three times with the same player to move and the same possible moves. This can result in a draw.</li>
+   <li><strong>Draw by agreement:</strong> Players may agree to a draw.</li>
+  </ul>
+  <h3>How to play on ChessOn</h3>
+  <ul>
+   <li>Choose whether you want to play as White or Black, select the AI strength, then press <strong>Play Game</strong>.</li>
+   <li>Click a piece to select it. Its legal destination squares will be shown. Click a highlighted square to move.</li>
+   <li>You can also drag a piece to its destination square.</li>
+   <li>Use <strong>Undo</strong> to take back a move, <strong>Flip</strong> to turn the board around, and <strong>Restart</strong> to begin the game again.</li>
+   <li>The move list shows the moves played so far. The opening label identifies the opening when ChessOn recognises it.</li>
+   <li>When the game ends, the result screen tells you whether it was checkmate, a draw, or another game-ending result.</li>
+  </ul>
+  <button type="button" class="instruction-back" id="gameInstructionBack">Back</button>
+ </section>
+ <section class="instruction-detail" id="openingsInstructionDetail" hidden="">
+  <h2>Openings Instructions</h2>
+  <p>Not available yet.</p>
+  <button type="button" class="instruction-back" id="openingsInstructionBack">Back</button>
+ </section>
+ <section class="instruction-detail" id="premoveInstructionDetail" hidden="">
+  <h2>Premove Instructions</h2>
+  <p>Premove lets you choose your next move before your opponent has finished their turn. ChessOn waits for the position to update, then checks whether the move is legal before playing it.</p>
+  <h3>Enable or disable Premove</h3>
+  <p>Premove is off by default. Use the button below to turn it on. You can return to this page at any time to turn it off again. Your choice is saved on this device.</p>
+  <div class="premove-setting" id="premoveInstructionControl">
+   <button type="button" class="primary" id="premoveEnableBtn" aria-pressed="false">Enable Premove</button>
+   <p id="premoveInstructionStatus" role="status" aria-live="polite">Premove is currently disabled.</p>
+  </div>
+  <h3>How to use it</h3>
+  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is your opponent's turn, select one of your pieces and choose its destination by clicking or dragging.</li><li>Your move is queued. ChessOn attempts it automatically when your opponent's move arrives and it becomes your turn.</li></ol>
+  <h3>Important details</h3>
+  <ul><li>A premove is played only if it is legal in the updated position. If it is no longer legal, ChessOn cancels it.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can replace a queued premove by selecting another piece and choosing a different destination.</li><li>Use the button above to disable Premove and clear any queued move.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
+  <button type="button" class="instruction-back" id="premoveInstructionBack">Back</button>
+ </section>
+</section>
+
  <section class="page" id="nextMovePage">
  <h1 class="hub-title">Next Move</h1>
  <p class="hub-sub">Play a normal chess game and see Stockfish’s top three moves for whoever’s turn it is.</p>
  <div class="next-layout">
   <section class="next-board-area">
    <div class="next-board-title"><span id="nextTurnLabel">White to move</span><span>Move pieces normally</span></div>
-   <div class="next-board-wrap"><div class="next-board" id="nextBoard" aria-label="Next Move chessboard"><button type="button" class="next-square light" data-square="a8"><img class="piece-image" src="./BRook.png" alt="Black Rook" draggable="false"><span class="coord rank">8</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b8"><img class="piece-image" src="./BHorse.png" alt="Black Horse" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c8"><img class="piece-image" src="./BBishop.png" alt="Black Bishop" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d8"><img class="piece-image" src="./BQueen.png" alt="Black Queen" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e8"><img class="piece-image" src="./Bking.png" alt="Black King" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f8"><img class="piece-image" src="./BBishop.png" alt="Black Bishop" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g8"><img class="piece-image" src="./BHorse.png" alt="Black Horse" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h8"><img class="piece-image" src="./BRook.png" alt="Black Rook" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank">7</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h7"><img class="piece-image" src="./BPawn.png" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a6"><span class="coord rank">6</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a5"><span class="coord rank">5</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a4"><span class="coord rank">4</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a3"><span class="coord rank">3</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank">2</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h2"><img class="piece-image" src="./WPawn.png" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a1"><img class="piece-image" src="./WRook.png" alt="White Rook" draggable="false"><span class="coord rank">1</span><span class="coord file">a</span></button><button type="button" class="next-square light" data-square="b1"><img class="piece-image" src="./WHorse.png" alt="White Horse" draggable="false"><span class="coord rank"></span><span class="coord file">b</span></button><button type="button" class="next-square dark" data-square="c1"><img class="piece-image" src="./WBishop.png" alt="White Bishop" draggable="false"><span class="coord rank"></span><span class="coord file">c</span></button><button type="button" class="next-square light" data-square="d1"><img class="piece-image" src="./WQueen.png" alt="White Queen" draggable="false"><span class="coord rank"></span><span class="coord file">d</span></button><button type="button" class="next-square dark" data-square="e1"><img class="piece-image" src="./Wking.png" alt="White King" draggable="false"><span class="coord rank"></span><span class="coord file">e</span></button><button type="button" class="next-square light" data-square="f1"><img class="piece-image" src="./WBishop.png" alt="White Bishop" draggable="false"><span class="coord rank"></span><span class="coord file">f</span></button><button type="button" class="next-square dark" data-square="g1"><img class="piece-image" src="./WHorse.png" alt="White Horse" draggable="false"><span class="coord rank"></span><span class="coord file">g</span></button><button type="button" class="next-square light" data-square="h1"><img class="piece-image" src="./WRook.png" alt="White Rook" draggable="false"><span class="coord rank"></span><span class="coord file">h</span></button><svg class="next-arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none" id="nextArrowLayer"></svg></div></div>
+   <div class="next-board-wrap"><div class="next-board" id="nextBoard" aria-label="Next Move chessboard"><button type="button" class="next-square light" data-square="a8"><img class="piece-image" src="./bR.svg" alt="Black Rook" draggable="false"><span class="coord rank">8</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b8"><img class="piece-image" src="./bN.svg" alt="Black Horse" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c8"><img class="piece-image" src="./bB.svg" alt="Black Bishop" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d8"><img class="piece-image" src="./bQ.svg" alt="Black Queen" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e8"><img class="piece-image" src="./bK.svg" alt="Black King" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f8"><img class="piece-image" src="./bB.svg" alt="Black Bishop" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g8"><img class="piece-image" src="./bN.svg" alt="Black Horse" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h8"><img class="piece-image" src="./bR.svg" alt="Black Rook" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank">7</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h7"><img class="piece-image" src="./bP.svg" alt="Black Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a6"><span class="coord rank">6</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h6"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a5"><span class="coord rank">5</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h5"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a4"><span class="coord rank">4</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h4"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a3"><span class="coord rank">3</span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="b3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="c3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="d3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="e3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="f3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="g3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="h3"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="a2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank">2</span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="b2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="c2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="d2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="e2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="f2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square light" data-square="g2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="h2"><img class="piece-image" src="./wP.svg" alt="White Pawn" draggable="false"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="next-square dark" data-square="a1"><img class="piece-image" src="./wR.svg" alt="White Rook" draggable="false"><span class="coord rank">1</span><span class="coord file">a</span></button><button type="button" class="next-square light" data-square="b1"><img class="piece-image" src="./wN.svg" alt="White Horse" draggable="false"><span class="coord rank"></span><span class="coord file">b</span></button><button type="button" class="next-square dark" data-square="c1"><img class="piece-image" src="./wB.svg" alt="White Bishop" draggable="false"><span class="coord rank"></span><span class="coord file">c</span></button><button type="button" class="next-square light" data-square="d1"><img class="piece-image" src="./wQ.svg" alt="White Queen" draggable="false"><span class="coord rank"></span><span class="coord file">d</span></button><button type="button" class="next-square dark" data-square="e1"><img class="piece-image" src="./wK.svg" alt="White King" draggable="false"><span class="coord rank"></span><span class="coord file">e</span></button><button type="button" class="next-square light" data-square="f1"><img class="piece-image" src="./wB.svg" alt="White Bishop" draggable="false"><span class="coord rank"></span><span class="coord file">f</span></button><button type="button" class="next-square dark" data-square="g1"><img class="piece-image" src="./wN.svg" alt="White Horse" draggable="false"><span class="coord rank"></span><span class="coord file">g</span></button><button type="button" class="next-square light" data-square="h1"><img class="piece-image" src="./wR.svg" alt="White Rook" draggable="false"><span class="coord rank"></span><span class="coord file">h</span></button><svg class="next-arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none" id="nextArrowLayer"></svg></div></div>
    <div class="next-tools"><button id="nextUndo" disabled="">↶ Undo</button><button id="nextFlip">⇅ Flip board</button><button id="nextReset">⟲ Restart</button></div>
   </section>
   <aside class="next-side"><div class="next-side-content">
    <h2 class="section-title">Best moves</h2>
-   <div class="next-status" id="nextStatus">Loading Stockfish…</div>
-   <div class="next-move-list" id="nextMoveList"><div class="next-move-item"><span class="next-move-number">1</span><strong>—</strong></div><div class="next-move-item"><span class="next-move-number">2</span><strong>—</strong></div><div class="next-move-item"><span class="next-move-number">3</span><strong>—</strong></div></div>
+   <div class="next-status" id="nextStatus">Analyzing best moves for White…</div>
+   <div class="next-move-list" id="nextMoveList"></div>
    <div class="next-hint">The numbered arrows show Stockfish’s top 3 moves for the side whose turn it is. 1 is the best move. Make a move and the suggestions automatically switch to the other side.</div>
   </div></aside>
  </div>
@@ -356,7 +487,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <div class="eval-black" id="evalBlack"></div>
    <div class="eval-label" id="evalText">0.0</div>
   </div>
-  <div class="board" id="board" aria-label="Chessboard"><button type="button" class="square light" data-row="0" data-col="0"><img class="piece-image" alt="Black Rook" draggable="false" src="./BRook.png"><span class="coord rank">8</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="1"><img class="piece-image" alt="Black Horse" draggable="false" src="./BHorse.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="2"><img class="piece-image" alt="Black Bishop" draggable="false" src="./BBishop.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="3"><img class="piece-image" alt="Black Queen" draggable="false" src="./BQueen.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="4"><img class="piece-image" alt="Black King" draggable="false" src="./Bking.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="5"><img class="piece-image" alt="Black Bishop" draggable="false" src="./BBishop.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="6"><img class="piece-image" alt="Black Horse" draggable="false" src="./BHorse.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="7"><img class="piece-image" alt="Black Rook" draggable="false" src="./BRook.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="0"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank">7</span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="1"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="2"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="3"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="4"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="5"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="6"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="7"><img class="piece-image" alt="Black Pawn" draggable="false" src="./BPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">6</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">5</span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">4</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">3</span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="0"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank">2</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="1"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="2"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="3"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="4"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="5"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="6"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="7"><img class="piece-image" alt="White Pawn" draggable="false" src="./WPawn.png"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="7" data-col="0"><img class="piece-image" alt="White Rook" draggable="false" src="./WRook.png"><span class="coord rank">1</span><span class="coord file">a</span></button><button type="button" class="square light" data-row="7" data-col="1"><img class="piece-image" alt="White Horse" draggable="false" src="./WHorse.png"><span class="coord rank"></span><span class="coord file">b</span></button><button type="button" class="square dark" data-row="7" data-col="2"><img class="piece-image" alt="White Bishop" draggable="false" src="./WBishop.png"><span class="coord rank"></span><span class="coord file">c</span></button><button type="button" class="square light" data-row="7" data-col="3"><img class="piece-image" alt="White Queen" draggable="false" src="./WQueen.png"><span class="coord rank"></span><span class="coord file">d</span></button><button type="button" class="square dark" data-row="7" data-col="4"><img class="piece-image" alt="White King" draggable="false" src="./Wking.png"><span class="coord rank"></span><span class="coord file">e</span></button><button type="button" class="square light" data-row="7" data-col="5"><img class="piece-image" alt="White Bishop" draggable="false" src="./WBishop.png"><span class="coord rank"></span><span class="coord file">f</span></button><button type="button" class="square dark" data-row="7" data-col="6"><img class="piece-image" alt="White Horse" draggable="false" src="./WHorse.png"><span class="coord rank"></span><span class="coord file">g</span></button><button type="button" class="square light" data-row="7" data-col="7"><img class="piece-image" alt="White Rook" draggable="false" src="./WRook.png"><span class="coord rank"></span><span class="coord file">h</span></button><svg id="arrowLayer" class="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg><div class="game-overlay" id="startOverlay"><div class="game-overlay-card"><strong id="startCountdown">3</strong><span>GET READY</span></div></div><div class="clock-start-overlay" id="clockStartOverlay"><strong id="clockStartText">GO!</strong></div></div>
+  <div class="board" id="board" aria-label="Chessboard"><button type="button" class="square light" data-row="0" data-col="0"><img class="piece-image" alt="Black Rook" draggable="false" src="./bR.svg"><span class="coord rank">8</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="1"><img class="piece-image" alt="Black Horse" draggable="false" src="./bN.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="2"><img class="piece-image" alt="Black Bishop" draggable="false" src="./bB.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="3"><img class="piece-image" alt="Black Queen" draggable="false" src="./bQ.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="4"><img class="piece-image" alt="Black King" draggable="false" src="./bK.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="5"><img class="piece-image" alt="Black Bishop" draggable="false" src="./bB.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="6"><img class="piece-image" alt="Black Horse" draggable="false" src="./bN.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="7"><img class="piece-image" alt="Black Rook" draggable="false" src="./bR.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="0"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank">7</span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="1"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="2"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="3"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="4"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="5"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="6"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="7"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">6</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">5</span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">4</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">3</span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="0"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank">2</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="1"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="2"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="3"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="4"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="5"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="6"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="7"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="7" data-col="0"><img class="piece-image" alt="White Rook" draggable="false" src="./wR.svg"><span class="coord rank">1</span><span class="coord file">a</span></button><button type="button" class="square light" data-row="7" data-col="1"><img class="piece-image" alt="White Horse" draggable="false" src="./wN.svg"><span class="coord rank"></span><span class="coord file">b</span></button><button type="button" class="square dark" data-row="7" data-col="2"><img class="piece-image" alt="White Bishop" draggable="false" src="./wB.svg"><span class="coord rank"></span><span class="coord file">c</span></button><button type="button" class="square light" data-row="7" data-col="3"><img class="piece-image" alt="White Queen" draggable="false" src="./wQ.svg"><span class="coord rank"></span><span class="coord file">d</span></button><button type="button" class="square dark" data-row="7" data-col="4"><img class="piece-image" alt="White King" draggable="false" src="./wK.svg"><span class="coord rank"></span><span class="coord file">e</span></button><button type="button" class="square light" data-row="7" data-col="5"><img class="piece-image" alt="White Bishop" draggable="false" src="./wB.svg"><span class="coord rank"></span><span class="coord file">f</span></button><button type="button" class="square dark" data-row="7" data-col="6"><img class="piece-image" alt="White Horse" draggable="false" src="./wN.svg"><span class="coord rank"></span><span class="coord file">g</span></button><button type="button" class="square light" data-row="7" data-col="7"><img class="piece-image" alt="White Rook" draggable="false" src="./wR.svg"><span class="coord rank"></span><span class="coord file">h</span></button><svg id="arrowLayer" class="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg><div class="game-overlay" id="startOverlay"><div class="game-overlay-card"><strong id="startCountdown">3</strong><span>GET READY</span></div></div><div class="clock-start-overlay" id="clockStartOverlay"><strong id="clockStartText">GO!</strong></div></div>
  </div>
  <div class="player-strip">
   <div class="avatar" id="bottomAvatar">♙</div>
@@ -388,7 +519,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
-  <div class="status" id="status" role="status">Loading Stockfish…</div>
+  <div class="status" id="status" role="status">AI ready.</div>
   <div id="onlineControls" hidden="">
    <div id="inviteControls" hidden="">
     <label for="inviteLink">Invite link · <span id="activeRoomCode"></span></label>
@@ -419,6 +550,108 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
 <footer>ChessOn is an independent chess interface powered by the Stockfish chess engine and chess.js.</footer>
 <div class="promo-overlay" id="promoOverlay"><div class="promo-box" id="promoChoices"></div></div>
 <div class="end-overlay" id="endOverlay"><div class="end-card"><h2 id="endTitle">Checkmate!</h2><p id="endMessage">The game is over.</p><div class="end-actions"><button class="primary" id="playAgainBtn">Play again</button><button id="goBackBtn">Go back</button></div></div></div>
+
+<dialog id="chessonAdmin" aria-labelledby="adminTitle">
+ <div class="admin-row admin-header"><h2 id="adminTitle">ChessOn Admin</h2><button type="button" id="adminClose">Close</button></div>
+ <form id="adminLogin"><label for="adminPassword">Admin password</label><div class="admin-row"><input type="password" id="adminPassword" autocomplete="current-password" required="" autofocus=""><button class="primary" id="adminSignIn">Sign in</button></div></form>
+ <div id="adminDashboard" hidden="">
+  <div class="admin-row"><strong>Authenticated</strong><button type="button" id="adminSignOut">Sign out</button></div>
+  <section><h3>Site maintenance</h3><div class="admin-row"><span id="adminMaintenanceStatus"></span><button type="button" id="adminMaintenanceToggle"></button></div></section>
+  <section><h3 id="adminRoomsTitle">Games</h3><label for="adminRoom">Select a game</label><select id="adminRoom"></select>
+   <div id="adminRoomDetails" hidden=""><p id="adminGameStatus"></p><p id="adminPlayers" class="admin-muted"></p><div id="adminBoard" class="admin-board" role="img" aria-label="Current game position"></div><p id="adminFen" class="admin-muted"></p>
+    <form id="adminMoveForm" class="admin-row"><label for="adminMoveInput">Move (UCI)</label><input id="adminMoveInput" placeholder="e2e4" pattern="[a-h][1-8][a-h][1-8][qrbn]?" required="" maxlength="5" autocomplete="off"><button id="adminMoveButton">Play move</button></form>
+    <div class="admin-row"><button type="button" id="adminStop">Stop game</button><button type="button" id="adminBanWhite">Ban White</button><button type="button" id="adminBanBlack">Ban Black</button></div>
+   </div>
+  </section>
+ </div>
+ <p id="adminStatus" role="status" aria-live="polite"></p>
+</dialog>
+<script>
+(() => {
+ 'use strict';
+ const el = id => document.getElementById(id);
+ const dialog = el('chessonAdmin'), password = el('adminPassword'), login = el('adminLogin'), dashboard = el('adminDashboard'), select = el('adminRoom');
+ let socket = null, snapshot = null, timer = null;
+ const status = message => { el('adminStatus').textContent = message; };
+ function reset(message = '') {
+  clearTimeout(timer); timer = null;
+  const old = socket; socket = null; snapshot = null;
+  if (old && old.readyState < WebSocket.CLOSING) old.close();
+  password.value = ''; password.disabled = false; el('adminSignIn').disabled = false;
+  login.hidden = false; dashboard.hidden = true; select.replaceChildren();
+  el('adminRoomDetails').hidden = true; el('adminBoard').replaceChildren();
+  for (const id of ['adminFen','adminPlayers','adminGameStatus']) el(id).textContent = '';
+  el('adminMoveInput').value = ''; status(message);
+  if (dialog.open) password.focus();
+ }
+ const room = () => snapshot?.rooms.find(r => r.code === select.value);
+ function renderRoom() {
+  const r = room(); el('adminRoomDetails').hidden = !r; if (!r) return;
+  const seat = p => p.connected ? 'connected' : p.joined ? 'disconnected' : 'empty';
+  el('adminGameStatus').textContent = `${r.code} · ${r.kind} · ${r.ply} half-moves · ${r.stopped ? 'Stopped' : r.ended ? 'Ended' : (r.turn === 'w' ? 'White' : 'Black') + ' to move'}`;
+  el('adminPlayers').textContent = `White: ${seat(r.players.w)} | Black: ${seat(r.players.b)}`;
+  el('adminFen').textContent = r.fen;
+  const glyph = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  const cells = [];
+  r.fen.split(' ')[0].split('/').forEach((rank,y) => {
+   let x = 0;
+   const add = piece => { const cell = document.createElement('span'); cell.className = (x++ + y) % 2 ? 'admin-dark' : 'admin-light'; cell.textContent = glyph[piece] || ''; cells.push(cell); };
+   for (const piece of rank) { if (/^[1-8]$/.test(piece)) for(let n=0;n<Number(piece);n++) add(''); else add(piece); }
+  });
+  el('adminBoard').replaceChildren(...cells);
+  el('adminMoveInput').disabled = el('adminMoveButton').disabled = r.ended || snapshot.maintenanceActive;
+  el('adminStop').disabled = r.ended; el('adminBanWhite').disabled = !r.players.w.connected; el('adminBanBlack').disabled = !r.players.b.connected;
+ }
+ function render() {
+  const selected = select.value;
+  el('adminMaintenanceStatus').textContent = snapshot.maintenanceActive ? 'Maintenance active' : 'Site open';
+  el('adminMaintenanceToggle').textContent = snapshot.maintenanceActive ? 'Disable maintenance' : 'Enable maintenance';
+  el('adminRoomsTitle').textContent = `Games (${snapshot.rooms.length})`;
+  select.replaceChildren(...(snapshot.rooms.length ? snapshot.rooms.map(r => new Option(`${r.code} — ${r.kind}${r.ended ? ' (ended)' : ''}`,r.code)) : [new Option('No games','')]));
+  select.disabled = !snapshot.rooms.length; if (snapshot.rooms.some(r => r.code === selected)) select.value = selected;
+  renderRoom();
+ }
+ function command(message) {
+  if (!snapshot || socket?.readyState !== WebSocket.OPEN) return status('Sign in again.');
+  socket.send(JSON.stringify(message));
+ }
+ login.addEventListener('submit', event => {
+  event.preventDefault(); if (socket || !password.value) return;
+  let key = password.value; password.value = ''; password.disabled = true; el('adminSignIn').disabled = true; status('Signing in…');
+  let ws;
+  try {
+   const local = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+   const origin = local || location.hostname === 'chess-on.duckdns.org' ? location.origin : 'https://chess-on.duckdns.org';
+   const url = new URL('/multiplayer',origin); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+   if (!local && url.protocol !== 'wss:') throw new Error('HTTPS is required for admin sign-in.');
+   ws = new WebSocket(url);
+  } catch (e) { key = ''; reset(e.message); return; }
+  socket = ws;
+  timer = setTimeout(() => { key = ''; if(socket === ws && !snapshot) reset('Sign-in timed out.'); },10000);
+  ws.addEventListener('open', () => { if(socket === ws) ws.send(JSON.stringify({type:'adminAuth',key})); key = ''; });
+  ws.addEventListener('message', event => {
+   if(socket !== ws) return; let reply; try { reply = JSON.parse(event.data); } catch { return; }
+   if(reply.type === 'adminState') { clearTimeout(timer); timer = null; const first = !snapshot; snapshot = reply; login.hidden = true; dashboard.hidden = false; if(first) {status('Signed in.'); el('adminSignOut').focus();} render(); }
+   else if(reply.type === 'adminError' || reply.type === 'error') { if(!snapshot) reset(reply.message); else status(reply.message); }
+   else if(reply.type === 'adminOk' && snapshot) status(reply.message);
+  });
+  ws.addEventListener('error', () => { key = ''; if(socket === ws) reset('Could not connect to admin server.'); });
+  ws.addEventListener('close', () => { key = ''; if(socket === ws) reset('Connection closed. Sign in again.'); });
+ });
+ select.addEventListener('change', () => { el('adminMoveInput').value = ''; renderRoom(); });
+ el('adminMaintenanceToggle').onclick = () => { if(!snapshot) return; const active = !snapshot.maintenanceActive; if(confirm((active ? 'Enable' : 'Disable') + ' site maintenance?')) command({type:'adminMaintenance',active}); };
+ el('adminMoveForm').onsubmit = e => { e.preventDefault(); const r = room(), move = el('adminMoveInput').value.trim().toLowerCase(); if(!r || r.ended || snapshot.maintenanceActive) return; if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)) return status('Enter a valid UCI move.'); command({type:'adminMove',code:r.code,ply:r.ply,move}); };
+ el('adminStop').onclick = () => { const r = room(); if(r && !r.ended && confirm('Stop game ' + r.code + '?')) command({type:'adminStop',code:r.code}); };
+ for(const [id,color,name] of [['adminBanWhite','w','White'],['adminBanBlack','b','Black']]) el(id).onclick = () => { const r = room(); if(r?.players[color].connected && confirm('Ban ' + name + ' in game ' + r.code + '?')) command({type:'adminBan',code:r.code,color}); };
+ el('adminSignOut').onclick = () => reset('Signed out.');
+ function closePanel() { reset(); dialog.close(); }
+ el('adminClose').onclick = closePanel;
+ dialog.addEventListener('cancel',e => {e.preventDefault();closePanel();});
+ dialog.addEventListener('close',() => {if(!dialog.open) reset();});
+ window.addEventListener('pagehide',() => {reset();if(dialog.open) dialog.close();});
+ window.adminPanel = function adminPanel() {if(!dialog.open) {reset();dialog.showModal();} if(!snapshot) password.focus();};
+})();
+</script>
 
 <script type="module">
 const SERVER_HOST = "chess-on.duckdns.org";
@@ -464,6 +697,8 @@ let humanColor="w";
 let orientation="w";
 let chosenColor="w";
 let elo=1500;
+let premoveEnabled=false;
+let queuedPremove=null;
 
 let selected=null;
 let legalTargets=[];
@@ -517,6 +752,11 @@ function setLobbyBusy(busy) {
 }
 
 function startOnline(type, code) {
+	if (localStorage.getItem("chesson-banned") === "true") {
+		showOnlineLobby();
+		lobbyStatus("You have been banned from ChessOn multiplayer.");
+		return;
+	}
  if (online) return;
  showOnlineLobby();
  if (type === "join" && !roomCodePattern.test(code)) {
@@ -550,6 +790,12 @@ function connectOnline(session) {
  socket.addEventListener("message", event => {
   if (online !== session || session.socket !== socket) return;
   const reply = JSON.parse(event.data);
+  if (reply.type === "banned") {
+    localStorage.setItem("chesson-banned", "true");
+    resetOnline(session, "You have been banned.");
+    location.reload();
+    return;
+  }
   if (reply.type === "joined") enterOnlineGame(session, reply);
   if (reply.type === "state") receiveOnlineState(session, reply);
   if (reply.type === "waiting") {
@@ -663,6 +909,7 @@ function receiveOnlineState(session, reply) {
  }
  updateOnlineStatus(session);
  if (reanalyze) analyzeOnlinePosition();
+ if(boardChanged)tryQueuedPremove();
 }
 
 function updateOnlineStatus(session) {
@@ -728,6 +975,22 @@ function isHumanPiece(square){
 
 function isHumanTurn(){
  return game.turn()===humanColor&&!game.isGameOver();
+}
+function queuePremove(from,to){
+ if(!premoveEnabled||!gameStarted||isHumanTurn()||online?.pendingMove)return false;
+ const piece=game.get(from);
+ if(!piece||piece.color!==humanColor||from===to)return false;
+ queuedPremove={from,to};clearSelection();setStatus(`Premove queued: ${from} to ${to}.`);renderBoard();return true;
+}
+function clearQueuedPremove(){queuedPremove=null;}
+function tryQueuedPremove(){
+ if(!premoveEnabled||!queuedPremove||!gameStarted||!isHumanTurn()||game.isGameOver())return;
+ const queued=queuedPremove;queuedPremove=null;
+ const piece=game.get(queued.from);
+ const legal=piece&&piece.color===humanColor?game.moves({square:queued.from,verbose:true}).filter(move=>move.to===queued.to):[];
+ if(!legal.length){setStatus("Premove cancelled because it is no longer legal.");return;}
+ const move=legal.find(item=>item.promotion==="q")||legal.find(item=>!item.promotion)||legal[0];
+ makeMove(move,false);
 }
 
 function squareFromElement(element){
@@ -977,10 +1240,12 @@ function onPointerDown(event){
   event.preventDefault();
   return;
  }
- if (!gameStarted || !isHumanTurn() || online?.pendingMove) return;
+ if (!gameStarted || (!isHumanTurn()&&!premoveEnabled) || online?.pendingMove) return;
  const piece=game.get(square);
+ if(!isHumanTurn()&&!piece&&!selected)return;
+ if(piece&&piece.color!==humanColor&&!selected)return;
  pointerDrag={from:square,startX:event.clientX,startY:event.clientY,moved:false,button:event.button};
- if(piece&&piece.color===humanColor&&gameStarted&&!game.isGameOver())selectSquare(square);
+ if(piece&&piece.color===humanColor){if(isHumanTurn())selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}}
  event.preventDefault();
 }
 function onPointerMove(event){
@@ -1021,7 +1286,10 @@ function onPointerUp(event){
  if(!pointerDrag)return;
  const drag=pointerDrag;pointerDrag=null;lowerRealPiece(drag.lifted);if(!destination)return;
  if(!gameStarted)return;
- if(drag.moved&&drag.from!==destination){if(isHumanPiece(drag.from)&&game.turn()===humanColor)attemptMove(drag.from,destination,undefined,false);return;}
+ if(drag.moved&&drag.from!==destination){
+  if(isHumanPiece(drag.from)){if(isHumanTurn())attemptMove(drag.from,destination,undefined,false);else if(premoveEnabled)queuePremove(drag.from,destination);}
+  return;
+ }
  if(drag.from===destination){if(isHumanPiece(destination)){selectSquare(destination);return;}onSquare(destination);return;}
  onSquare(destination);
 }
@@ -1167,35 +1435,17 @@ function selectSquare(square){
 }
 
 function onSquare(square){
- if(!gameStarted||game.turn()!==humanColor)return;
-
- const piece=game.get(square);
-
+ if(!gameStarted)return;
+ const piece=game.get(square),humanTurn=isHumanTurn();
+ if(!humanTurn&&!premoveEnabled)return;
  if(selected){
-  if(square===selected){
-   // Keep the selected piece selected.
-   renderBoard();
-   return;
-  }
-
-  if(legalTargets.includes(square)){
-   attemptMove(selected,square);
-   return;
-  }
-
-  if(piece&&piece.color===humanColor){
-   selectSquare(square);
-   return;
-  }
-
-  clearSelection();
-  renderBoard();
-  return;
+  if(square===selected){renderBoard();return;}
+  if(humanTurn&&legalTargets.includes(square)){attemptMove(selected,square);return;}
+  if(!humanTurn&&queuePremove(selected,square))return;
+  if(piece&&piece.color===humanColor){if(humanTurn)selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}return;}
+  clearSelection();renderBoard();return;
  }
-
- if(piece&&piece.color===humanColor){
-  selectSquare(square);
- }
+ if(piece&&piece.color===humanColor){if(humanTurn)selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}}
 }
 
 function attemptMove(from,to,promotion,animate=true){
@@ -1235,8 +1485,8 @@ function makeMove(move,animate=true){
  }
  const made=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});if(!made)return;
  lastMove={from:made.from,to:made.to};updateOpening();clearSelection();clearArrows();renderAll();if(animate)animateBoardMove(made.from,made.to,made);
- if(game.isGameOver()){clockRunning=false;showGameOver();return;}
- if(game.turn()!==humanColor)engineMove();
+ if(game.isGameOver()){clearQueuedPremove();clockRunning=false;showGameOver();return;}
+ if(game.turn()===humanColor)tryQueuedPremove();else engineMove();
 }
 function showGameOver(){
  gameStarted=false;clockRunning=false;
@@ -1302,10 +1552,12 @@ function showPage(page){
  $("playHub").classList.toggle("visible",page==="hub");
  $("themesPage").classList.toggle("visible",page==="themes");
  $("nextMovePage").classList.toggle("visible",page==="next");
+ $("specialInstructionsPage").classList.toggle("visible",page==="specialInstructions");
  $("gamePage").classList.toggle("game-hidden",page!=="game");
  $("navPlay").classList.toggle("active",page==="hub"||page==="game");
  $("navThemes").classList.toggle("active",page==="themes");
  $("navNextMove").classList.toggle("active",page==="next");
+ $("navSpecialInstructions").classList.toggle("active",page==="specialInstructions");
  if(page==="next")analyzeNextPosition();
  if (page === "game" && online?.code) {
   updateOnlineStatus(online);
@@ -1741,13 +1993,13 @@ function stopClock(){clockRunning=false;clockLastTick=0;}
 function restart(){
  startSequenceToken++;gameStarting=false;
  if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
- engineBusy=false;game.reset();gameStarted=false;stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;
+ engineBusy=false;game.reset();gameStarted=false;clearQueuedPremove();stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;
  $("endOverlay").classList.remove("visible");$("startOverlay").classList.remove("visible");$("clockStartOverlay").classList.remove("visible");
  renderAll();setStatus("Ready. Press Play game when you are ready.");$("startBtn").disabled=false;$("startBtn").textContent="Play game";
 }
 function undo(){
  if(!game.history().length)return;if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
- engineBusy=false;if(game.history().length>=2&&game.turn()===humanColor){game.undo();game.undo();}else game.undo();
+ engineBusy=false;clearQueuedPremove();if(game.history().length>=2&&game.turn()===humanColor){game.undo();game.undo();}else game.undo();
  stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;renderAll();setStatus("Move undone.");
 }
 function applyNewGame(){
@@ -1842,6 +2094,36 @@ $("navPlay").onclick=()=>{
  showPage(online?.code || returnToGame ? "game" : "hub");
 };
 $("navThemes").onclick=()=>showPage("themes");
+$("navSpecialInstructions").onclick=()=>{
+ $("instructionButtons").hidden=false;
+ $("arrowInstructionDetail").hidden=true;
+ $("gameInstructionDetail").hidden=true;
+ $("openingsInstructionDetail").hidden=true;
+ $("premoveInstructionDetail").hidden=true;
+ showPage("specialInstructions");
+};
+function showInstructionDetail(id){
+ $("instructionButtons").hidden=true;
+ $("arrowInstructionDetail").hidden=id!=="arrowInstructionDetail";
+ $("gameInstructionDetail").hidden=id!=="gameInstructionDetail";
+ $("openingsInstructionDetail").hidden=id!=="openingsInstructionDetail";
+ $("premoveInstructionDetail").hidden=id!=="premoveInstructionDetail";
+}
+function returnToInstructionButtons(){
+ $("instructionButtons").hidden=false;
+ $("arrowInstructionDetail").hidden=true;
+ $("gameInstructionDetail").hidden=true;
+ $("openingsInstructionDetail").hidden=true;
+ $("premoveInstructionDetail").hidden=true;
+}
+$("arrowInstructionBtn").onclick=()=>showInstructionDetail("arrowInstructionDetail");
+$("gameInstructionBtn").onclick=()=>showInstructionDetail("gameInstructionDetail");
+$("openingsInstructionBtn").onclick=()=>showInstructionDetail("openingsInstructionDetail");
+$("premoveInstructionBtn").onclick=()=>showInstructionDetail("premoveInstructionDetail");
+$("arrowInstructionBack").onclick=returnToInstructionButtons;
+$("gameInstructionBack").onclick=returnToInstructionButtons;
+$("openingsInstructionBack").onclick=returnToInstructionButtons;
+$("premoveInstructionBack").onclick=returnToInstructionButtons;
 $("navNextMove").onclick=()=>{
  if (online?.code) {
   if (!online.analysisAllowed) return;
@@ -1896,8 +2178,25 @@ setColorMode(document.documentElement.classList.contains("dark-mode") ? "dark" :
 nextInitialPosition();
 resetClock();updateOpening();
 if(!clockInterval)clockInterval=setInterval(clockTick,250);
+try{premoveEnabled=localStorage.getItem("chesson-premove-enabled")==="true";}catch{}
+function updatePremoveInstructionControl(){
+ const button=$("premoveEnableBtn");
+ const status=$("premoveInstructionStatus");
+ if(!button||!status)return;
+ button.textContent=premoveEnabled?"Disable Premove":"Enable Premove";
+ status.textContent=premoveEnabled?"Premove is currently enabled for AI and multiplayer games.":"Premove is currently disabled.";
+ button.setAttribute("aria-pressed",String(premoveEnabled));
+}
+$("premoveEnableBtn").addEventListener("click",()=>{
+ premoveEnabled=!premoveEnabled;
+ if(!premoveEnabled){clearQueuedPremove();clearSelection();renderBoard();}
+ try{localStorage.setItem("chesson-premove-enabled",String(premoveEnabled));}catch{}
+ updatePremoveInstructionControl();
+});
+updatePremoveInstructionControl();
 renderAll();
 showPage("hub");
 joinFromInvite();
 </script>
+
 </body></html>
