@@ -446,9 +446,11 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <p id="premoveInstructionStatus" role="status" aria-live="polite">Premove is currently disabled.</p>
   </div>
   <h3>How to use it</h3>
-  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is your opponent's turn, select one of your pieces and choose its destination by clicking or dragging.</li><li>Your move is queued. ChessOn attempts it automatically when your opponent's move arrives and it becomes your turn.</li></ol>
+  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is the AI's or opponent's turn, select one of your pieces. Premove destination dots appear for squares that piece could move to.</li><li>Click a dotted square or drag your piece to it, just like making a normal move. The move is queued and plays automatically when your turn begins, if it is then legal.</li></ol>
+  <h3>Moving onto one of your own pieces</h3>
+  <p>You can queue a premove onto a square that currently contains one of your own pieces. For example, if your rook is behind your pawn, you can premove the rook onto the pawn's square. If the opponent captures that pawn on their turn, your rook will automatically capture the piece that took it. If the pawn is not moved or captured and the square is still occupied by your own piece, the premove is cancelled.</p>
   <h3>Important details</h3>
-  <ul><li>A premove is played only if it is legal in the updated position. If it is no longer legal, ChessOn cancels it.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can replace a queued premove by selecting another piece and choosing a different destination.</li><li>Use the button above to disable Premove and clear any queued move.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
+  <ul><li>Premove destinations are suggestions, not guaranteed moves. ChessOn checks the move against the real position after the opponent moves.</li><li>If the move is no longer legal, ChessOn cancels it instead of making an illegal move.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can replace a queued premove by selecting another piece and choosing a different destination.</li><li>Use the button above to disable Premove and clear any queued move.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
   <button type="button" class="instruction-back" id="premoveInstructionBack">Back</button>
  </section>
 </section>
@@ -976,10 +978,40 @@ function isHumanPiece(square){
 function isHumanTurn(){
  return game.turn()===humanColor&&!game.isGameOver();
 }
+function premoveTargetsFrom(square){
+ const piece=game.get(square);
+ if(!piece||piece.color!==humanColor)return [];
+ const file="abcdefgh".indexOf(square[0]),rank=Number(square[1]),targets=[];
+ const add=(f,r)=>{if(f>=0&&f<8&&r>=1&&r<=8)targets.push("abcdefgh"[f]+r);};
+ const directions={n:[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]],
+  k:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],
+  b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]],
+  q:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]};
+ if(piece.type==="p"){
+  const step=piece.color==="w"?1:-1,one=rank+step;
+  if(one>=1&&one<=8){
+   const ahead="abcdefgh"[file]+one,occupant=game.get(ahead);
+   if(!occupant||occupant.color===humanColor){add(file,one);if(rank===(piece.color==="w"?2:7)){const two=rank+step*2,twoSq="abcdefgh"[file]+two,twoPiece=game.get(twoSq);if(!twoPiece||twoPiece.color===humanColor)add(file,two);}}
+   add(file-1,one);add(file+1,one);
+  }
+ }else{
+  for(const [df,dr] of (directions[piece.type]||[])){
+   let f=file+df,r=rank+dr;
+   while(f>=0&&f<8&&r>=1&&r<=8){
+    const to="abcdefgh"[f]+r,occupant=game.get(to);
+    if(!occupant||occupant.color===humanColor||occupant.color!==humanColor)add(f,r);
+    if(occupant)break;
+    if(piece.type==="n"||piece.type==="k")break;
+    f+=df;r+=dr;
+   }
+  }
+ }
+ return [...new Set(targets)].filter(to=>to!==square);
+}
 function queuePremove(from,to){
  if(!premoveEnabled||!gameStarted||isHumanTurn()||online?.pendingMove)return false;
  const piece=game.get(from);
- if(!piece||piece.color!==humanColor||from===to)return false;
+ if(!piece||piece.color!==humanColor||from===to||!premoveTargetsFrom(from).includes(to))return false;
  queuedPremove={from,to};clearSelection();setStatus(`Premove queued: ${from} to ${to}.`);renderBoard();return true;
 }
 function clearQueuedPremove(){queuedPremove=null;}
@@ -1245,7 +1277,7 @@ function onPointerDown(event){
  if(!isHumanTurn()&&!piece&&!selected)return;
  if(piece&&piece.color!==humanColor&&!selected)return;
  pointerDrag={from:square,startX:event.clientX,startY:event.clientY,moved:false,button:event.button};
- if(piece&&piece.color===humanColor){if(isHumanTurn())selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}}
+ if(piece&&piece.color===humanColor){selectSquare(square);}
  event.preventDefault();
 }
 function onPointerMove(event){
@@ -1430,7 +1462,7 @@ function renderMoves(){
 
 function selectSquare(square){
  selected=square;
- legalTargets=legalFrom(square).map(move=>move.to);
+ legalTargets=isHumanTurn()?legalFrom(square).map(move=>move.to):(premoveEnabled?premoveTargetsFrom(square):[]);
  renderBoard();
 }
 
@@ -1442,10 +1474,10 @@ function onSquare(square){
   if(square===selected){renderBoard();return;}
   if(humanTurn&&legalTargets.includes(square)){attemptMove(selected,square);return;}
   if(!humanTurn&&queuePremove(selected,square))return;
-  if(piece&&piece.color===humanColor){if(humanTurn)selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}return;}
+  if(piece&&piece.color===humanColor){selectSquare(square);return;}
   clearSelection();renderBoard();return;
  }
- if(piece&&piece.color===humanColor){if(humanTurn)selectSquare(square);else{selected=square;legalTargets=[];renderBoard();}}
+ if(piece&&piece.color===humanColor){selectSquare(square);}
 }
 
 function attemptMove(from,to,promotion,animate=true){
