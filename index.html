@@ -448,11 +448,11 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <p id="premoveInstructionStatus" role="status" aria-live="polite">Premove is currently disabled.</p>
   </div>
   <h3>How to use it</h3>
-  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is the AI's or opponent's turn, select one of your pieces. Premove destination dots appear for squares that piece could move to.</li><li>Click a dotted square or drag your piece to it, just like making a normal move. You can queue as many future premoves as you want, including moving the same piece more than once.</li><li>Each queued piece appears at its projected destination with a red square background, so you can see which moves are queued.</li><li>To cancel a premove, right-click the red-highlighted piece. That premove and every later premove in the sequence are removed. Right-clicking the newest premove removes only that one.</li></ol>
+  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is the AI's or opponent's turn, select one of your pieces. Premove destination dots appear for squares that piece could move to.</li><li>Click a dotted square or drag your piece to it, just like making a normal move. You can queue as many future premoves as you want, including moving the same piece more than once.</li><li>Each queued piece appears at its projected destination with a red square background, so you can see which moves are queued.</li><li>You can premove castling by selecting your king on e1 or e8 and choosing c1/g1 or c8/g8. The castle only happens if it is legal after your opponent moves; the king and rook are both previewed in their castled positions.</li><li>You can also premove a conditional en passant capture: choose the pawn's diagonal destination while your opponent is moving. If their last move creates that en passant opportunity, ChessOn executes it automatically; otherwise the premove is cancelled.</li><li>To cancel a premove, right-click the red-highlighted piece. That premove and every later premove in the sequence are removed. Right-clicking the newest premove removes only that one.</li></ol>
   <h3>Moving onto one of your own pieces</h3>
   <p>You can queue a premove onto a square that currently contains one of your own pieces. For example, if your rook is behind your pawn, you can premove the rook onto the pawn's square. If the opponent captures that pawn on their turn, your rook will automatically capture the piece that took it. If the pawn is not moved or captured and the square is still occupied by your own piece, the premove is cancelled.</p>
   <h3>Important details</h3>
-  <ul><li>Premove destinations are suggestions, not guaranteed moves. ChessOn checks the move against the real position after the opponent moves.</li><li>If the move is no longer legal, ChessOn cancels it instead of making an illegal move.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can queue unlimited moves ahead in time; each one is previewed on the board in sequence.</li><li>Right-click a red-highlighted premoved piece to cancel it and all premoves queued after it. If it is the newest premove, only that move is cancelled.</li><li>Use the button above to disable Premove and clear the entire queued sequence.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
+  <ul><li>Premove destinations are suggestions, not guaranteed moves. ChessOn checks the move against the real position after the opponent moves.</li><li>If the move is no longer legal, ChessOn cancels it instead of making an illegal move.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>Castling and en passant premoves are checked against the real board after the opponent's move and only execute when legal.</li><li>You can queue unlimited moves ahead in time; each one is previewed on the board in sequence.</li><li>Right-click a red-highlighted premoved piece to cancel it and all premoves queued after it. If it is the newest premove, only that move is cancelled.</li><li>Use the button above to disable Premove and clear the entire queued sequence.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
   <button type="button" class="instruction-back" id="premoveInstructionBack">Back</button>
  </section>
 </section>
@@ -743,6 +743,12 @@ function projectedBoard(){
    const piece=board[move.from];
    if(!piece)continue;
    board[move.from]=null;
+   // Project the rook too when a queued king move is castling.
+   if(piece.type==="k"&&move.from[0]==="e"&&move.from[1]===move.to[1]){
+    const rank=move.from[1];
+    if(move.to==="g"+rank){board["h"+rank]=null;board["f"+rank]={color:piece.color,type:"r"};}
+    else if(move.to==="c"+rank){board["a"+rank]=null;board["d"+rank]={color:piece.color,type:"r"};}
+   }
    board[move.to]={...piece};
   }
  }
@@ -1022,6 +1028,16 @@ function premoveTargetsFrom(square){
     if(occupant)break;
     if(piece.type==="n"||piece.type==="k")break;
     f+=df;r+=dr;
+   }
+  }
+  // Allow conditional castling premoves from the king's home square.
+  // The real position is checked by chess.js after the opponent moves.
+  if(piece.type==="k"){
+   const homeRank=piece.color==="w"?"1":"8";
+   if(square==="e"+homeRank){
+    const rookKingSide=board["h"+homeRank],rookQueenSide=board["a"+homeRank];
+    if(rookKingSide?.type==="r"&&rookKingSide.color===piece.color&&!board["f"+homeRank]&&!board["g"+homeRank])add(6,Number(homeRank));
+    if(rookQueenSide?.type==="r"&&rookQueenSide.color===piece.color&&!board["b"+homeRank]&&!board["c"+homeRank]&&!board["d"+homeRank])add(2,Number(homeRank));
    }
   }
  }
