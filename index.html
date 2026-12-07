@@ -85,6 +85,8 @@ main{max-width:1320px;margin:24px auto;padding:0 20px;display:grid;grid-template
 .square.legal:after{content:"";position:absolute;width:27%;height:27%;border-radius:50%;background:#51452b55;pointer-events:none;z-index:2}
 .square.legal.capture:after{width:88%;height:88%;background:transparent;border:6px solid #51452b66}
 .square.check{background:#e56b5d}
+.square.premove-queued{background:#e35b5b!important;box-shadow:inset 0 0 0 3px #a91f1f;z-index:3}
+.square.premove-queued .piece-image{filter:drop-shadow(0 0 2px #7d1111)}
 .piece-image{display:block;width:77%;height:77%;object-fit:contain;pointer-events:none;user-select:none;z-index:3;transform:scale(1.43);transition:none}
 .piece-image[hidden]{display:none}
 .square.selected .piece-image{transform:translateY(-13%) scale(1.43);filter:none;z-index:8}
@@ -446,11 +448,11 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <p id="premoveInstructionStatus" role="status" aria-live="polite">Premove is currently disabled.</p>
   </div>
   <h3>How to use it</h3>
-  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is the AI's or opponent's turn, select one of your pieces. Premove destination dots appear for squares that piece could move to.</li><li>Click a dotted square or drag your piece to it, just like making a normal move. The move is queued and plays automatically when your turn begins, if it is then legal.</li></ol>
+  <ol><li>Start a game against the AI or join an online multiplayer game.</li><li>While it is the AI's or opponent's turn, select one of your pieces. Premove destination dots appear for squares that piece could move to.</li><li>Click a dotted square or drag your piece to it, just like making a normal move. You can queue as many future premoves as you want, including moving the same piece more than once.</li><li>Each queued piece appears at its projected destination with a red square background, so you can see which moves are queued.</li><li>To cancel a premove, right-click the red-highlighted piece. That premove and every later premove in the sequence are removed. Right-clicking the newest premove removes only that one.</li></ol>
   <h3>Moving onto one of your own pieces</h3>
   <p>You can queue a premove onto a square that currently contains one of your own pieces. For example, if your rook is behind your pawn, you can premove the rook onto the pawn's square. If the opponent captures that pawn on their turn, your rook will automatically capture the piece that took it. If the pawn is not moved or captured and the square is still occupied by your own piece, the premove is cancelled.</p>
   <h3>Important details</h3>
-  <ul><li>Premove destinations are suggestions, not guaranteed moves. ChessOn checks the move against the real position after the opponent moves.</li><li>If the move is no longer legal, ChessOn cancels it instead of making an illegal move.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can replace a queued premove by selecting another piece and choosing a different destination.</li><li>Use the button above to disable Premove and clear any queued move.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
+  <ul><li>Premove destinations are suggestions, not guaranteed moves. ChessOn checks the move against the real position after the opponent moves.</li><li>If the move is no longer legal, ChessOn cancels it instead of making an illegal move.</li><li>A pawn promotion in a premove automatically promotes to a queen.</li><li>You can queue unlimited moves ahead in time; each one is previewed on the board in sequence.</li><li>Right-click a red-highlighted premoved piece to cancel it and all premoves queued after it. If it is the newest premove, only that move is cancelled.</li><li>Use the button above to disable Premove and clear the entire queued sequence.</li><li>In multiplayer, ChessOn waits for the opponent's server-confirmed move before sending your premove, so it does not send an out-of-turn move to the server.</li></ul>
   <button type="button" class="instruction-back" id="premoveInstructionBack">Back</button>
  </section>
 </section>
@@ -700,7 +702,7 @@ let orientation="w";
 let chosenColor="w";
 let elo=1500;
 let premoveEnabled=false;
-let queuedPremove=null;
+let queuedPremoves=[];
 
 let selected=null;
 let legalTargets=[];
@@ -733,7 +735,24 @@ let nextSelected=null, nextLegalTargets=[], nextLastMove=null, nextPointerDrag=n
 
 function setStatus(message){$("status").textContent=message}
 function sideName(color){return color==="w"?"White":"Black"}
-function pieceAt(square){return game.get(square)}
+function projectedBoard(){
+ const board={};
+ for(let rank=1;rank<=8;rank++)for(const file of "abcdefgh")board[file+rank]=game.get(file+rank);
+ if(premoveEnabled){
+  for(const move of queuedPremoves){
+   const piece=board[move.from];
+   if(!piece)continue;
+   board[move.from]=null;
+   board[move.to]={...piece};
+  }
+ }
+ return board;
+}
+function pieceAt(square){
+ // Queued premoves are displayed as a temporary projection only. The real
+ // chess.js position, clocks, history, engine and multiplayer state stay intact.
+ return projectedBoard()[square]||null;
+}
 function legalFrom(square){return game.moves({square,verbose:true})}
 function uci(move){return move.from+move.to+(move.promotion||"")}
 
@@ -971,7 +990,7 @@ function clearSelection(){
 }
 
 function isHumanPiece(square){
- const piece=game.get(square);
+ const piece=pieceAt(square);
  return piece&&piece.color===humanColor;
 }
 
@@ -979,7 +998,7 @@ function isHumanTurn(){
  return game.turn()===humanColor&&!game.isGameOver();
 }
 function premoveTargetsFrom(square){
- const piece=game.get(square);
+ const board=projectedBoard(),piece=board[square];
  if(!piece||piece.color!==humanColor)return [];
  const file="abcdefgh".indexOf(square[0]),rank=Number(square[1]),targets=[];
  const add=(f,r)=>{if(f>=0&&f<8&&r>=1&&r<=8)targets.push("abcdefgh"[f]+r);};
@@ -990,16 +1009,16 @@ function premoveTargetsFrom(square){
  if(piece.type==="p"){
   const step=piece.color==="w"?1:-1,one=rank+step;
   if(one>=1&&one<=8){
-   const ahead="abcdefgh"[file]+one,occupant=game.get(ahead);
-   if(!occupant||occupant.color===humanColor){add(file,one);if(rank===(piece.color==="w"?2:7)){const two=rank+step*2,twoSq="abcdefgh"[file]+two,twoPiece=game.get(twoSq);if(!twoPiece||twoPiece.color===humanColor)add(file,two);}}
+   const ahead="abcdefgh"[file]+one,occupant=board[ahead];
+   if(!occupant||occupant.color===humanColor){add(file,one);if(rank===(piece.color==="w"?2:7)){const two=rank+step*2,twoSq="abcdefgh"[file]+two,twoPiece=board[twoSq];if(!twoPiece||twoPiece.color===humanColor)add(file,two);}}
    add(file-1,one);add(file+1,one);
   }
  }else{
   for(const [df,dr] of (directions[piece.type]||[])){
    let f=file+df,r=rank+dr;
    while(f>=0&&f<8&&r>=1&&r<=8){
-    const to="abcdefgh"[f]+r,occupant=game.get(to);
-    if(!occupant||occupant.color===humanColor||occupant.color!==humanColor)add(f,r);
+    const to="abcdefgh"[f]+r,occupant=board[to];
+    add(f,r);
     if(occupant)break;
     if(piece.type==="n"||piece.type==="k")break;
     f+=df;r+=dr;
@@ -1010,17 +1029,29 @@ function premoveTargetsFrom(square){
 }
 function queuePremove(from,to){
  if(!premoveEnabled||!gameStarted||isHumanTurn()||online?.pendingMove)return false;
- const piece=game.get(from);
+ const board=projectedBoard(),piece=board[from];
  if(!piece||piece.color!==humanColor||from===to||!premoveTargetsFrom(from).includes(to))return false;
- queuedPremove={from,to};clearSelection();setStatus(`Premove queued: ${from} to ${to}.`);renderBoard();return true;
+ queuedPremoves.push({from,to});
+ clearSelection();setStatus(`Premove #${queuedPremoves.length} set: ${from} to ${to}.`);renderBoard();return true;
 }
-function clearQueuedPremove(){queuedPremove=null;}
+function clearQueuedPremove(){queuedPremoves=[];}
+function cancelPremoveAt(square){
+ const index=queuedPremoves.findIndex((move,i)=>move.to===square&&!queuedPremoves.slice(i+1).some(next=>next.from===square));
+ if(index<0)return false;
+ const removed=queuedPremoves.length-index;
+ queuedPremoves=queuedPremoves.slice(0,index);
+ clearSelection();
+ setStatus(removed===1?"Premove cancelled.":`${removed} premoves cancelled, including all moves queued after that piece.`);
+ renderBoard();
+ return true;
+}
 function tryQueuedPremove(){
- if(!premoveEnabled||!queuedPremove||!gameStarted||!isHumanTurn()||game.isGameOver())return;
- const queued=queuedPremove;queuedPremove=null;
+ if(!premoveEnabled||!queuedPremoves.length||!gameStarted||!isHumanTurn()||game.isGameOver())return;
+ const queued=queuedPremoves[0];
  const piece=game.get(queued.from);
  const legal=piece&&piece.color===humanColor?game.moves({square:queued.from,verbose:true}).filter(move=>move.to===queued.to):[];
- if(!legal.length){setStatus("Premove cancelled because it is no longer legal.");return;}
+ if(!legal.length){clearQueuedPremove();renderBoard();setStatus("Premove sequence cancelled because its next move is no longer legal.");return;}
+ queuedPremoves.shift();
  const move=legal.find(item=>item.promotion==="q")||legal.find(item=>!item.promotion)||legal[0];
  makeMove(move,false);
 }
@@ -1264,6 +1295,7 @@ function onPointerDown(event){
  const square=squareFromElement(squareElement);if(!square)return;
  const isRightClick=event.button===2;
  const isShiftDrag=event.shiftKey&&event.button===0;
+ if(isRightClick&&premoveEnabled&&cancelPremoveAt(square)){event.preventDefault();return;}
  if(isRightClick||isShiftDrag){
   // Both gestures start an arrow drag. A click without movement is handled
   // on pointerup: it clears arrows on a piece, or keeps Shift+click chaining.
@@ -1273,7 +1305,7 @@ function onPointerDown(event){
   return;
  }
  if (!gameStarted || (!isHumanTurn()&&!premoveEnabled) || online?.pendingMove) return;
- const piece=game.get(square);
+ const piece=pieceAt(square);
  if(!isHumanTurn()&&!piece&&!selected)return;
  if(piece&&piece.color!==humanColor&&!selected)return;
  pointerDrag={from:square,startX:event.clientX,startY:event.clientY,moved:false,button:event.button};
@@ -1348,6 +1380,7 @@ function renderBoard(){
    );
 
    if(selected===square)element.classList.add("selected");
+   if(premoveEnabled&&queuedPremoves.some((move,i)=>move.to===square&&!queuedPremoves.slice(i+1).some(next=>next.from===square)))element.classList.add("premove-queued");
    if(lastMove&&(lastMove.from===square||lastMove.to===square)){
     element.classList.add("last");
    }
@@ -1468,7 +1501,7 @@ function selectSquare(square){
 
 function onSquare(square){
  if(!gameStarted)return;
- const piece=game.get(square),humanTurn=isHumanTurn();
+ const piece=pieceAt(square),humanTurn=isHumanTurn();
  if(!humanTurn&&!premoveEnabled)return;
  if(selected){
   if(square===selected){renderBoard();return;}
