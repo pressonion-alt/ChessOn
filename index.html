@@ -240,6 +240,8 @@ html.lichess-piece-set .next-square .piece-image{transform:scale(1.144)}
 html.lichess-piece-set .next-square.selected .piece-image{transform:translateY(-13%) scale(1.144)}
 html:not(.lichess-piece-set) .drag-ghost,html:not(.lichess-piece-set) .next-drag-ghost{transform:translate(-50%,-50%) scale(1.573)}
 html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{transform:translate(-50%,-50%) scale(1.144)}
+
+.history-layout{display:grid;grid-template-columns:minmax(230px,320px) minmax(300px,1fr);gap:18px;align-items:start}.history-list{display:grid;gap:8px;max-height:65vh;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px}.history-item.active{outline:2px solid var(--accent)}.history-item small{display:block;color:var(--muted);margin-top:4px}.review-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.review-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,540px);aspect-ratio:1;margin:12px auto;overflow:hidden}.review-square{display:grid;place-items:center;aspect-ratio:1}.review-square.light{background:var(--light)}.review-square.dark{background:var(--dark)}.review-square img{width:84%;height:84%;object-fit:contain}.review-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px}.review-quality{font-weight:800;padding:5px 9px;border-radius:6px}.quality-book{background:#8b6fbd;color:white}.quality-best{background:#159b63;color:white}.quality-great{background:#45b86c;color:#092b18}.quality-good{background:#9bd477;color:#17300e}.quality-brilliant{background:#20c9bd;color:#062d2b}.quality-mistake{background:#e5a52c;color:#382400}.quality-blunder{background:#e04b4b;color:white}@media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
 </style>
 <style>
 #chessonAdmin{width:min(700px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 16px 64px #0006}
@@ -265,8 +267,9 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
  <nav class="sidebar-nav">
   <button id="navPlay" class="active">♟ &nbsp; Play</button>
   <button id="navThemes" class="">▦ &nbsp; Themes</button>
+  <button id="navHistory" class="">◷ &nbsp; History</button>
   <button id="navNextMove" class="">➜ &nbsp; Next Move</button>
-  <button id="navSpecialInstructions" class="">✦ &nbsp; Special Instructions</button>
+  <button id="navSpecialInstructions" class="">✦ &nbsp; Extra</button>
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
@@ -370,8 +373,9 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
   </section>
  </section>
 
+<section class="page" id="historyPage"><h1 class="hub-title">Game History</h1><p class="hub-sub">Completed games saved on this device.</p><div class="history-layout"><div><h2 class="section-title">Recent games</h2><div class="history-list" id="historyList"><p class="hub-sub">No completed games yet.</p></div></div><section class="review-panel"><h2 id="reviewTitle">Choose a game</h2><p class="hub-sub" id="reviewSummary">Select a game to review.</p><div class="review-board" id="reviewBoard"></div><div class="review-controls"><button id="reviewPrev" type="button">←</button><span id="reviewMoveLabel">Move 0 / 0</span><button id="reviewNext" type="button">→</button></div><div id="reviewMoveInfo" class="hub-sub" style="text-align:center">Choose a game to begin.</div></section></div></section>
 <section class="page" id="specialInstructionsPage">
- <h1 class="hub-title">Special Instructions</h1>
+ <h1 class="hub-title">Extra</h1>
  <p class="hub-sub">Choose a guide to learn more about ChessOn.</p>
  <div class="instruction-buttons" id="instructionButtons">
   <button type="button" class="instruction-choice" id="arrowInstructionBtn">Arrow Instruction</button>
@@ -484,7 +488,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
  <div class="player-strip">
   <div class="avatar" id="topAvatar">♟</div>
   <div><div class="player-name" id="topName">AI</div><div class="collection-row"><span>Captured</span><span class="collection-icons" id="topCaptured"></span><strong class="material-edge" id="topEdge"></strong></div></div>
-  <div class="player-sub" id="topRating">ELO 1500</div><div class="clock ai-only" id="topClock">10:00</div>
+  <div class="player-sub" id="topRating">ELO 425</div><div class="clock ai-only" id="topClock">10:00</div>
  </div>
  <div class="board-wrap">
   <div class="evalbar ai-only">
@@ -517,13 +521,13 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
    <label for="elo">AI strength</label>
    <div class="range-row">
     <span>1</span>
-    <span class="elo-number" id="eloValue">1500 ELO</span>
+    <span class="elo-number" id="eloValue">425 ELO</span>
     <span>3200</span>
    </div>
    <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
-  <div class="status" id="status" role="status">AI ready.</div>
+  <div class="status" id="status" role="status">Engine startup failed: Failed to construct 'Worker': Script at 'file:///C:/Users/KChu1/Downloads/engine/stockfish-19-lite-single.js' cannot be accessed from origin 'null'.</div>
   <div id="onlineControls" hidden="">
    <div id="inviteControls" hidden="">
     <label for="inviteLink">Invite link · <span id="activeRoomCode"></span></label>
@@ -1569,8 +1573,25 @@ function makeMove(move,animate=true){
  if(game.isGameOver()){clearQueuedPremove();clockRunning=false;showGameOver();return;}
  if(game.turn()===humanColor)tryQueuedPremove();else engineMove();
 }
+
+const HISTORY_KEY="chesson-game-history-v1";let reviewRecord=null,reviewPly=0;
+function readGameHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{return []}}
+function saveCompletedGame(){
+ const sans=game.history();if(!sans.length)return;
+ const records=readGameHistory();const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
+ const result=online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw";
+ records.unshift({id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),quality:sans.map((m,i)=>i<10?"Book":"Unreviewed")});
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(records.slice(0,250)))}catch(e){console.warn("Could not save ChessOn history",e)}
+ renderHistoryList();
+}
+function renderHistoryList(){const list=$("historyList"),records=readGameHistory();list.innerHTML="";if(!records.length){list.innerHTML='<p class="hub-sub">No completed games yet.</p>';return;}records.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="history-item"+(reviewRecord?.id===r.id?" active":"");const d=new Date(r.date);const left=document.createElement("span"),right=document.createElement("strong"),small=document.createElement("small");left.textContent=r.mode;small.textContent=d.toLocaleDateString()+" · "+r.sans.length+" moves";left.append(small);right.textContent=r.result==="win"?"Won":r.result==="loss"?"Lost":"Draw";right.style.color=r.result==="win"?"#25a56a":r.result==="loss"?"#e05252":"#c49b32";b.append(left,right);b.onclick=()=>openReview(r.id);list.append(b)});}
+function openReview(id){reviewRecord=readGameHistory().find(x=>x.id===id)||null;reviewPly=0;renderHistoryList();renderReview();}
+function renderReview(){if(!reviewRecord)return;$("reviewTitle").textContent=reviewRecord.mode+" · "+(reviewRecord.result==="win"?"Won":reviewRecord.result==="loss"?"Lost":"Draw");$("reviewSummary").textContent=new Date(reviewRecord.date).toLocaleString()+" · "+reviewRecord.sans.length+" plies";const replay=new Chess();for(let i=0;i<reviewPly;i++)replay.move(reviewRecord.sans[i]);const board=$("reviewBoard");board.innerHTML="";const matrix=replay.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement("div");sq.className="review-square "+((r+c)%2===0?"light":"dark");const piece=matrix[r][c];if(piece){const img=document.createElement("img");img.src=PIECE_IMAGES[piece.color+piece.type];img.alt=piece.color+piece.type;sq.append(img)}board.append(sq)}$("reviewMoveLabel").textContent="Move "+reviewPly+" / "+reviewRecord.sans.length;if(!reviewPly){$("reviewMoveInfo").textContent="Starting position"}else{const san=reviewRecord.sans[reviewPly-1],quality=reviewRecord.quality?.[reviewPly-1]||"Unreviewed";$("reviewMoveInfo").innerHTML="<strong>"+san+"</strong> · <span>"+quality+"</span>"}}
+function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
+
 function showGameOver(){
  gameStarted=false;clockRunning=false;
+ saveCompletedGame();
  const title=online?.resigned?"Resignation":game.isCheckmate()?"Checkmate!":game.isStalemate()?"Stalemate": "Game over";
  const message=online?.resigned?`${sideName(online.resigned === "w" ? "b" : "w")} wins by resignation.`:gameOverText();
  $("endTitle").textContent=title;$("endMessage").textContent=message;$("endOverlay").classList.add("visible");
@@ -1634,9 +1655,11 @@ function showPage(page){
  $("themesPage").classList.toggle("visible",page==="themes");
  $("nextMovePage").classList.toggle("visible",page==="next");
  $("specialInstructionsPage").classList.toggle("visible",page==="specialInstructions");
+ $("historyPage").classList.toggle("visible",page==="history");
  $("gamePage").classList.toggle("game-hidden",page!=="game");
  $("navPlay").classList.toggle("active",page==="hub"||page==="game");
  $("navThemes").classList.toggle("active",page==="themes");
+ $("navHistory").classList.toggle("active",page==="history");
  $("navNextMove").classList.toggle("active",page==="next");
  $("navSpecialInstructions").classList.toggle("active",page==="specialInstructions");
  if(page==="next")analyzeNextPosition();
@@ -1688,6 +1711,7 @@ function nextPointerMove(event){if(!nextPointerDrag)return;const d=nextPointerDr
 function nextPointerUp(event){if(!nextPointerDrag)return;const drag=nextPointerDrag;nextPointerDrag=null;nextLowerRealPiece(drag.lifted);const destination=nextSquareFromElement(document.elementFromPoint(event.clientX,event.clientY));if(drag.moved&&drag.piece&&destination&&destination!==drag.from){if(nextGame.moves({square:drag.from,verbose:true}).some(m=>m.to===destination))nextAttemptMove(drag.from,destination,undefined,false);return;}if(!drag.moved)nextClickSquare(drag.from);}
 function nextPointerCancel(){if(nextPointerDrag?.lifted)nextLowerRealPiece(nextPointerDrag.lifted);nextPointerDrag=null;}
 function nextFen(){return nextGame.fen();}
+renderHistoryList();
 function updateNextTurnLabel(){if(!nextGame)return;const turn=nextGame.turn();$("nextTurnLabel").textContent=nextGame.isGameOver()?"Game over — "+(nextGame.isCheckmate()?sideName(turn==="w"?"b":"w")+" wins":"Draw"):sideName(turn)+" to move"+(nextGame.isCheck()?" · Check":"");}
 function drawAnalysisArrows(svg, candidates, coordinates) {
  const ns = svg.namespaceURI;
@@ -2175,6 +2199,8 @@ $("navPlay").onclick=()=>{
  showPage(online?.code || returnToGame ? "game" : "hub");
 };
 $("navThemes").onclick=()=>showPage("themes");
+$("navHistory").onclick=()=>{renderHistoryList();showPage("history")};
+$("reviewPrev").onclick=()=>stepReview(-1);$("reviewNext").onclick=()=>stepReview(1);
 $("navSpecialInstructions").onclick=()=>{
  $("instructionButtons").hidden=false;
  $("arrowInstructionDetail").hidden=true;
