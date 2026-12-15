@@ -1644,7 +1644,7 @@ function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min
 // Both candidate positions have the opponent to move, so their UCI scores are
 // directly comparable after converting them to the mover's perspective.
 let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
-const REVIEW_ANALYSIS_VERSION=3;
+const REVIEW_ANALYSIS_VERSION=4;
 function ensureReviewWorker(){
  if(reviewWorker)return;
  try{
@@ -1715,10 +1715,11 @@ function onReviewEngineLine(line){
  // Stockfish reports score from the side-to-move perspective. Both the best
  // continuation and played continuation now have the opponent to move.
  const playedScore=reviewScore;
- const bestForMover=-(reviewCurrent.bestScore??0);
- const playedForMover=-(playedScore??0);
- const loss=Math.max(0,bestForMover-playedForMover);
- const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,loss);
+ // Never turn a missing engine score into zero: that creates fake move grades.
+ const bestScore=reviewCurrent.bestScore;
+ const quality=bestScore===null||bestScore===undefined||playedScore===null
+  ? "Unclassified"
+  : classifyReviewedMove(reviewCurrent,reviewCurrent.index,Math.max(0,-bestScore+playedScore));
  reviewCurrent.quality.push(quality);reviewCurrent.index++;
  if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
  finishReviewAnalysis();
@@ -1731,21 +1732,46 @@ const LOCAL_OPENING_BOOK=[
  "d4 d5 c4 e6 Nc3 Nf6","d4 d5 c4 c6 Nf3 Nf6","d4 Nf6 c4 g6 Nc3 Bg7","d4 Nf6 c4 e6 Nf3 b6",
  "d4 d5 Bf4","d4 Nf6 Nf3 e6 Bf4","c4 e5 Nc3 Nf6","c4 c5 Nc3 Nc6","Nf3 d5 g3","e4 e5 f4 exf4 Nf3 g5"
 ].map(x=>x.split(" "));
-function isLocalBookMove(job,index){const played=job.sans.slice(0,index+1);return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));}
+function isLocalBookMove(job,index){
+ const played=job.sans.slice(0,index+1);
+ return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));
+}
+function isOpeningDevelopmentMove(job,index,move){
+ // During the opening, developing a minor piece is normally sound even when
+ // Stockfish slightly prefers a different square. Do not punish routine
+ // development with the same thresholds used for tactical mistakes.
+ if(index>=12)return false;
+ const piece=move.piece,fromRank=move.from[1],toRank=move.to[1];
+ if(piece!=='n'&&piece!=='b')return false;
+ const homeRank=move.color==='w'?'1':'8';
+ return fromRank===homeRank&&toRank!==homeRank;
+}
 function classifyReviewedMove(job,index,lossCp){
- const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Unclassified";
+ const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();
+ const m=g.move(san);if(!m)return "Unclassified";
  if(isLocalBookMove(job,index))return "Book";
  if(legalBefore.length===1)return "Forced";
  if(!Number.isFinite(lossCp))return "Unclassified";
- // Centipawn-loss bands: small inaccuracies are not promoted to blunders.
- // A defended pawn is not penalized merely because it can be attacked; the
- // engine's best-vs-played continuation evaluation determines the loss.
  const loss=Math.max(0,lossCp);
- if(loss<=8)return "Best";
- if(loss<=20)return "Excellent";
- if(loss<=45)return "Good";
- if(loss<=90)return "Inaccuracy";
- if(loss<=180)return "Mistake";
+ const developing=isOpeningDevelopmentMove(job,index,m);
+ // Opening development gets a wider tolerance: a sensible knight/bishop
+ // development move is not an inaccuracy just because another square scores
+ // a little better. Serious tactical damage can still be penalized.
+ if(developing){
+  if(loss<=35)return "Best";
+  if(loss<=90)return "Excellent";
+  if(loss<=220)return "Good";
+  if(loss<=350)return "Inaccuracy";
+  if(loss<=500)return "Mistake";
+  return "Blunder";
+ }
+ // More forgiving general thresholds reduce false positives caused by
+ // engine search instability while keeping genuinely large errors visible.
+ if(loss<=15)return "Best";
+ if(loss<=35)return "Excellent";
+ if(loss<=80)return "Good";
+ if(loss<=160)return "Inaccuracy";
+ if(loss<=300)return "Mistake";
  return "Blunder";
 }
 function finishReviewAnalysis(){
