@@ -1639,10 +1639,12 @@ function renderReview(){
 }
 function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
 
-// Post-game review uses its own Stockfish worker so it never interrupts the
-// live AI game or multiplayer connection. Each move is evaluated twice:
-// best evaluation before the move, then the resulting position after it.
+// Post-game review uses a separate Stockfish worker. For each move it compares
+// the engine's best move continuation with the position after the move played.
+// Both candidate positions have the opponent to move, so their UCI scores are
+// directly comparable after converting them to the mover's perspective.
 let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
+const REVIEW_ANALYSIS_VERSION=3;
 function ensureReviewWorker(){
  if(reviewWorker)return;
  try{
@@ -1655,6 +1657,7 @@ function ensureReviewWorker(){
 function analyzeSavedGame(id){
  const record=readGameHistory().find(x=>x.id===id);if(!record)return;
  if(!record.fens||record.fens.length!==record.sans.length+1){record.analysisStatus="unavailable";writeGameHistory(readGameHistory().map(x=>x.id===id?record:x));return}
+ if(reviewCurrent?.id===id||reviewQueue.some(x=>x.id===id))return;
  record.analysisStatus="analyzing";writeGameHistory(readGameHistory().map(x=>x.id===id?record:x));
  reviewQueue.push({id,index:0,quality:[],fens:record.fens,sans:record.sans});ensureReviewWorker();if(reviewWorkerReady&&!reviewCurrent)startNextReviewAnalysis();
  if(reviewRecord?.id===id)renderReview();
@@ -1667,70 +1670,88 @@ function reviewNextPosition(phase){
  if(!reviewCurrent)return;
  reviewPhase=phase;reviewScore=null;reviewBestMove=null;
  const idx=reviewCurrent.index;
- const fen=phase==="before"?reviewCurrent.fens[idx]:reviewCurrent.fens[idx+1];
+ let fen;
+ if(phase==="before")fen=reviewCurrent.fens[idx];
+ else if(phase==="best")fen=reviewCurrent.bestFen;
+ else fen=reviewCurrent.fens[idx+1];
  reviewWorker.postMessage("position fen "+fen);
- reviewWorker.postMessage("go depth 16");
+ reviewWorker.postMessage("go depth 18");
+}
+function reviewUciToFen(fen,uci){
+ if(!uci||uci==="(none)"||uci.length<4)return null;
+ const g=new Chess(fen),from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4];
+ const move=g.moves({verbose:true}).find(m=>m.from===from&&m.to===to&&(!promotion||m.promotion===promotion));
+ if(!move)return null;
+ g.move(move);return g.fen();
+}
+function reviewScoreCp(line){
+ const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
+ if(cp)return Number(cp[1]);
+ if(mate){const n=Number(mate[1]);return n>0?10000-Math.min(9999,Math.abs(n))*10:-10000+Math.min(9999,Math.abs(n))*10;}
+ return null;
 }
 function onReviewEngineLine(line){
  if(line==="uciok"){reviewWorker.postMessage("isready");return}
  if(line==="readyok"){reviewWorkerReady=true;startNextReviewAnalysis();return}
  if(!reviewCurrent)return;
  if(line.startsWith("info ")){
-  const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0;
-  const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
-  if(depth>=12){reviewScore=cp?Number(cp[1]):mate?(Number(mate[1])>0?10000-Number(mate[1]):-(10000+Number(mate[1]))):reviewScore}
+  const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0,score=reviewScoreCp(line);
+  if(depth>=12&&score!==null)reviewScore=score;
   return;
  }
- if(line.startsWith("bestmove ")){
-  const best=line.split(/\s+/)[1];if(best&&best!=="(none)")reviewBestMove=best;
-  if(reviewPhase==="before"){reviewCurrent.before=reviewScore??0;reviewCurrent.best=reviewBestMove;reviewNextPosition("after");return}
-  const playedForMover=-(reviewScore??0); // after-move score is from opponent's POV
-  const bestForMover=reviewCurrent.before;
-  const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,bestForMover,playedForMover,reviewBestMove);
-  reviewCurrent.quality.push(quality);reviewCurrent.index++;
-  if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
-  finishReviewAnalysis();
+ if(!line.startsWith("bestmove "))return;
+ const best=line.split(/\s+/)[1];
+ if(reviewPhase==="before"){
+  const beforeFen=reviewCurrent.fens[reviewCurrent.index];
+  reviewCurrent.engineBest=best;
+  reviewCurrent.bestFen=reviewUciToFen(beforeFen,best);
+  if(!reviewCurrent.bestFen){reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();return}
+  reviewNextPosition("best");return;
  }
-}
+ if(reviewPhase==="best"){
+  reviewCurrent.bestScore=reviewScore;
+  reviewNextPosition("played");return;
+ }
+ // Stockfish reports score from the side-to-move perspective. Both the best
+ // continuation and played continuation now have the opponent to move.
+ const playedScore=reviewScore;
+ const bestForMover=-(reviewCurrent.bestScore??0);
+ const playedForMover=-(playedScore??0);
+ const loss=Math.max(0,bestForMover-playedForMover);
+ const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,loss);
+ reviewCurrent.quality.push(quality);reviewCurrent.index++;
+ if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
+ finishReviewAnalysis();
+ }
+function expectedScore(cp){return 1/(1+Math.pow(10,-Math.max(-1200,Math.min(1200,cp))/400));}
 const LOCAL_OPENING_BOOK=[
  "e4 e5 Nf3 Nc6 Bb5","e4 e5 Nf3 Nc6 Bc4","e4 e5 Nf3 Nc6 d4","e4 e5 Nf3 Nc6 Nc3 Nf6",
  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3","e4 c5 Nf3 Nc6 d4 cxd4 Nxd4",
  "e4 e6 d4 d5 Nc3","e4 e6 d4 d5 Nd2","e4 c6 d4 d5 Nc3","e4 c6 d4 d5 e5",
  "d4 d5 c4 e6 Nc3 Nf6","d4 d5 c4 c6 Nf3 Nf6","d4 Nf6 c4 g6 Nc3 Bg7","d4 Nf6 c4 e6 Nf3 b6",
- "d4 d5 Bf4","d4 Nf6 Nf3 e6 Bf4","c4 e5 Nc3 Nf6","c4 c5 Nc3 Nc6",
- "Nf3 d5 g3","e4 e5 f4 exf4 Nf3 g5"
+ "d4 d5 Bf4","d4 Nf6 Nf3 e6 Bf4","c4 e5 Nc3 Nf6","c4 c5 Nc3 Nc6","Nf3 d5 g3","e4 e5 f4 exf4 Nf3 g5"
 ].map(x=>x.split(" "));
 function isLocalBookMove(job,index){const played=job.sans.slice(0,index+1);return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));}
-function classifyReviewedMove(job,index,bestCp,playedCp,opponentBestMove){
- const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();
- const m=g.move(san);if(!m)return "Mistake";
+function classifyReviewedMove(job,index,lossCp){
+ const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Unclassified";
  if(isLocalBookMove(job,index))return "Book";
  if(legalBefore.length===1)return "Forced";
- // Stockfish scores are centipawns from the side-to-move's perspective.
- // The post-move search is from the opponent's perspective, so it is
- // negated before comparing it with the pre-move score.
- const loss=Math.max(0,bestCp-playedCp);
- const pieceValue={p:1,n:3,b:3,r:5,q:9,k:99};
- const reply=opponentBestMove||"";
- const takesMovedSquare=reply.length>=4&&reply.slice(2,4)===m.to;
- const sacrificed=(pieceValue[m.piece]||0)>=3&&takesMovedSquare;
- // Require a genuinely sound sacrifice, not merely a move that allows a capture.
- if(sacrificed&&playedCp>=150&&loss<=20)return "Brilliant";
- if(bestCp>=200&&playedCp<50)return "Missed Win";
- if(bestCp>=200&&playedCp>=50&&loss>=80)return "Miss";
- // Practical centipawn-loss bands. A small positional concession should
- // not be escalated into a Mistake just because it is an unusual opening move.
- if(loss<=10)return "Best";
- if(loss<=25)return "Excellent";
- if(loss<=50)return "Good";
- if(loss<=100)return "Inaccuracy";
- if(loss<=200)return "Mistake";
+ if(!Number.isFinite(lossCp))return "Unclassified";
+ // Centipawn-loss bands: small inaccuracies are not promoted to blunders.
+ // A defended pawn is not penalized merely because it can be attacked; the
+ // engine's best-vs-played continuation evaluation determines the loss.
+ const loss=Math.max(0,lossCp);
+ if(loss<=8)return "Best";
+ if(loss<=20)return "Excellent";
+ if(loss<=45)return "Good";
+ if(loss<=90)return "Inaccuracy";
+ if(loss<=180)return "Mistake";
  return "Blunder";
 }
 function finishReviewAnalysis(){
  const job=reviewCurrent;reviewCurrent=null;
  const records=readGameHistory(),r=records.find(x=>x.id===job.id);
- if(r){r.quality=job.quality;r.analysisStatus="complete";r.analysisVersion=3;writeGameHistory(records)}
+ if(r){r.quality=job.quality;r.analysisStatus="complete";r.analysisVersion=REVIEW_ANALYSIS_VERSION;writeGameHistory(records)}
  if(reviewRecord?.id===job.id){reviewRecord=readGameHistory().find(x=>x.id===job.id)||null;renderReview()}
  renderHistoryList();startNextReviewAnalysis();
 }
