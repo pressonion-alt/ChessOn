@@ -255,11 +255,8 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 .computer-screen{width:48px;height:37px;border:4px solid #777;border-radius:7px;background:linear-gradient(135deg,#f5d76e,#c99c25);position:relative}
 .computer-screen:after{content:"";position:absolute;left:8px;right:8px;top:10px;height:4px;background:#584a21;border-radius:4px;box-shadow:0 8px 0 #584a21}
 .computer-base{width:58px;height:7px;border-radius:5px;background:#777;margin-top:3px}
-.blob-art{width:64px;height:58px;flex:0 0 64px;display:inline-block;position:relative;border-radius:48% 52% 45% 55% / 58% 48% 52% 42%;background:#9cdd8b;box-shadow:inset -6px -7px 0 #70b966,0 3px 0 #4b8f48;transform:rotate(-5deg)}
-.blob-art:before{content:"";position:absolute;width:18px;height:13px;left:3px;top:5px;background:#9cdd8b;border-radius:80% 20% 60% 30%;transform:rotate(-28deg)}
-.blob-eye{position:absolute;width:7px;height:10px;top:21px;background:#243522;border-radius:50%;z-index:2}
-.blob-eye.left{left:20px}.blob-eye.right{right:18px}
-.blob-mouth{position:absolute;width:12px;height:6px;left:27px;top:35px;border-bottom:2px solid #243522;border-radius:50%}
+.blob-art{width:68px;height:68px;flex:0 0 68px;display:block;object-fit:contain}
+.blob-detail-art img{width:104px;height:104px;object-fit:contain}
 .bot-detail{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:285px}
 .bot-detail-kicker{font-size:10px;letter-spacing:1.5px;font-weight:900;color:var(--accent-text);margin-bottom:8px}
 .bot-detail h2{font-size:26px;margin:0 0 8px}.bot-detail p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 22px}
@@ -269,8 +266,8 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 .bot-play-button{width:100%;margin-top:20px;padding:13px;font-size:16px}
 .fixed-rating{font-size:32px;font-weight:900;color:var(--text);margin-top:8px}.fixed-rating span{font-size:12px;color:var(--muted);letter-spacing:1px}
 .blob-detail-art{height:95px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
-.big-blob{transform:scale(1.25) rotate(-5deg)}
-.player-strip .avatar{display:none}
+.big-blob{transform:scale(1.15)}
+.player-strip .avatar{display:none}.player-strip .avatar.tim-avatar{display:grid;width:42px;height:42px;flex:0 0 42px;background:transparent;border-radius:0;overflow:hidden}.player-strip .avatar.tim-avatar img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:760px){.bot-layout{grid-template-columns:1fr}.bot-detail{min-height:0}.bot-card{min-height:92px}}
 
 @media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
@@ -305,7 +302,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
-<section class="page visible" id="playHub">
+<section class="page" id="playHub">
  <h1 class="hub-title">Play ChessOn</h1>
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
@@ -329,7 +326,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <p class="small" id="onlineLobbyStatus" role="status"></p>
  </div>
 </section>
-<section class="page" id="botsPage">
+<section class="page visible" id="botsPage">
  <h1 class="hub-title">Play Bots</h1>
  <p class="hub-sub">Choose who you want to challenge.</p>
  <div class="bot-layout">
@@ -340,7 +337,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card" id="blobBotCard">
-    <span class="blob-art" aria-hidden="true"><span class="blob-eye left"></span><span class="blob-eye right"></span><span class="blob-mouth"></span></span>
+    <img class="blob-art" src="./bob.png" alt="Tim the blob">
     <span class="bot-card-copy"><strong>Tim</strong><small>A silly little blob · 700 Elo</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
@@ -355,7 +352,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <input id="botElo" type="range" min="1" max="3200" step="1" value="1500">
    </div>
    <div id="blobBotDetails" hidden="">
-    <div class="blob-detail-art"><span class="blob-art big-blob"><span class="blob-eye left"></span><span class="blob-eye right"></span><span class="blob-mouth"></span></span></div>
+    <div class="blob-detail-art"><img class="blob-art big-blob" src="./bob.png" alt="Tim the blob"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div>
     <h2>Tim</h2>
     <p>Tim is a tiny, goofy blob who tries his best. He gets distracted, makes questionable decisions, and is rated at exactly 700 Elo.</p>
@@ -1548,6 +1545,7 @@ function updateLabels(){
   for (const [slot, color] of [["top", topColor], ["bottom", orientation]]) {
    $(slot + "Name").textContent = color === humanColor ? "You" : "Opponent";
    $(slot + "Rating").textContent = sideName(color);
+   $(slot + "Avatar").classList.remove("tim-avatar");
    $(slot + "Avatar").textContent = color === "w" ? "♙" : "♟";
   }
   renderCapturedMaterial();
@@ -1555,7 +1553,14 @@ function updateLabels(){
  }
  $("topName").textContent=humanColor==="w"?botName:"You";$("bottomName").textContent=humanColor==="w"?"You":botName;
  $("topRating").textContent=humanColor==="w"?"ELO "+elo:"Black";$("bottomRating").textContent=humanColor==="w"?"White":"ELO "+elo;
- $("topAvatar").textContent="";$("bottomAvatar").textContent="";
+ const botSlot=humanColor==="w"?"top":"bottom";
+ for(const slot of ["top","bottom"]){
+  const avatar=$(slot+"Avatar");avatar.classList.remove("tim-avatar");avatar.textContent="";
+ }
+ if(selectedBot==="blob"){
+  const avatar=$(botSlot+"Avatar");avatar.classList.add("tim-avatar");
+  avatar.innerHTML='<img src="./bob.png" alt="Tim the blob">';
+ }
  renderCapturedMaterial();renderClocks();
 }
 function renderCapturedMaterial(){
@@ -1673,7 +1678,7 @@ function renderHistoryList(){const list=$("historyList"),records=readGameHistory
 function openReview(id){
  const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
  if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
- if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==5)&&reviewRecord.fens)analyzeSavedGame(id);
+ if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==6)&&reviewRecord.fens)analyzeSavedGame(id);
  renderHistoryList();renderReview();
 }
 const REVIEW_QUALITY={
@@ -1710,7 +1715,7 @@ function renderReview(){
  if(!reviewPly){info.textContent="Starting position";}else{
   const san=reviewRecord.sans[reviewPly-1],quality=lastQuality,move=document.createElement("strong");move.textContent=san;info.append(move,document.createTextNode(" · "));
   if(REVIEW_QUALITY[quality]){const meta=REVIEW_QUALITY[quality],wrap=document.createElement("span"),symbol=document.createElement("span"),name=document.createElement("span");wrap.className="review-quality-wrap quality-"+meta.cls;symbol.className="review-quality-icon";symbol.innerHTML=qualitySvg(quality);name.className="review-quality-name";name.textContent=quality;wrap.append(symbol,name);info.append(wrap);}
-  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?`Stockfish analyzing… ${reviewRecord.quality?.length||0}/${reviewRecord.sans.length} moves done`:reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
+  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?`Quick analysis… ${reviewRecord.quality?.length||0}/${reviewRecord.sans.length} moves done`:reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
  }
 }
 function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
@@ -1720,7 +1725,7 @@ function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min
 // Both candidate positions have the opponent to move, so their UCI scores are
 // directly comparable after converting them to the mover's perspective.
 let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
-const REVIEW_ANALYSIS_VERSION=5;
+const REVIEW_ANALYSIS_VERSION=6;
 function ensureReviewWorker(){
  if(reviewWorker)return;
  try{
@@ -1751,7 +1756,7 @@ function reviewNextPosition(phase){
  else if(phase==="best")fen=reviewCurrent.bestFen;
  else fen=reviewCurrent.fens[idx+1];
  reviewWorker.postMessage("position fen "+fen);
- reviewWorker.postMessage("go depth 18");
+ reviewWorker.postMessage("go depth 10");
 }
 function reviewUciToFen(fen,uci){
  if(!uci||uci==="(none)"||uci.length<4)return null;
@@ -1778,7 +1783,7 @@ function onReviewEngineLine(line){
  if(!reviewCurrent)return;
  if(line.startsWith("info ")){
   const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0,score=reviewScoreCp(line);
-  if(depth>=12&&score!==null)reviewScore=score;
+  if(depth>=8&&score!==null)reviewScore=score;
   return;
  }
  if(!line.startsWith("bestmove "))return;
