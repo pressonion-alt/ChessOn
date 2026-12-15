@@ -307,7 +307,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
-<section class="page visible" id="playHub">
+<section class="page" id="playHub">
  <h1 class="hub-title">Play ChessOn</h1>
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
@@ -331,14 +331,19 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <p class="small" id="onlineLobbyStatus" role="status"></p>
  </div>
 </section>
-<section class="page" id="botsPage">
+<section class="page visible" id="botsPage">
  <h1 class="hub-title">Play Bots</h1>
  <p class="hub-sub">Choose who you want to challenge.</p>
  <div class="bot-layout">
   <div class="bot-list" aria-label="Chess bots">
    <button type="button" class="bot-card" id="chatgptBotCard">
     <span class="chatgpt-art" aria-hidden="true"><img src="./chatgpt.png" alt="ChatGPT"></span>
-    <span class="bot-card-copy"><strong>ChatGPT</strong><small>1200 Elo · Brilliant chess with unpredictable chaos</small></span>
+    <span class="bot-card-copy"><strong>ChatGPT</strong><small>1 Elo · Actually plays at 1200 strength, with unpredictable chaos</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+   <button type="button" class="bot-card" id="melvinBotCard">
+    <img class="blob-art" src="./melvin.png" alt="Melvin">
+    <span class="bot-card-copy"><strong>Melvin</strong><small>1500 Elo · Quiet development, then deadly precision</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card" id="tempoBotCard">
@@ -389,8 +394,14 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <div id="chatgptBotDetails" hidden="">
     <div class="blob-detail-art"><span class="chatgpt-art big-chatgpt"><img src="./chatgpt.png" alt="ChatGPT"></span></div>
     <div class="bot-detail-kicker">CHESSON CHAOS BOT</div><h2>ChatGPT</h2>
-    <p>Rated at 1200 Elo. ChatGPT calculates strong chess moves, then bends the rules of reality: backwards pawns, instant promotions, self-sacrifices, duplicated and teleported pieces, summoned queens, and surprise checks. Expect clever play mixed with completely ridiculous chaos.</p>
-    <div class="fixed-rating">1200 <span>ELO</span></div>
+    <p>ChatGPT claims to be 1 Elo, but secretly plays chess at about 1200 strength before bending the rules of reality: backwards pawns, instant promotions, self-sacrifices, duplicated and teleported pieces, summoned queens, and surprise checks.</p>
+    <div class="fixed-rating">1 <span>ELO</span></div>
+   </div>
+   <div id="melvinBotDetails" hidden="">
+    <div class="blob-detail-art"><img class="blob-art big-blob" src="./melvin.png" alt="Melvin"></div>
+    <div class="bot-detail-kicker">CHESSON BOT</div><h2>Melvin</h2>
+    <p>Melvin is a quiet but deadly 1500-Elo player. Early on, he focuses on natural piece development and building a solid position instead of rushing for checks, attacks, or flashy moves. Once his pieces are developed, he becomes much more dangerous and looks for the strongest continuation. If you blunder or leave a tactical opportunity, Melvin can recognize it and punish it instead of blindly following his quiet opening style.</p>
+    <div class="fixed-rating">1500 <span>ELO</span></div>
    </div>
    <div class="bot-side-picker">
     <label>Play as</label>
@@ -633,7 +644,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
-  <div class="status" id="status" role="status">Computer ready.</div>
+  <div class="status" id="status" role="status">Engine startup failed: Failed to construct 'Worker': Script at 'file:///C:/Users/KChu1/Downloads/engine/stockfish-19-lite-single.js' cannot be accessed from origin 'null'.</div>
   <div id="onlineControls" hidden="">
    <div id="inviteControls" hidden="">
     <label for="inviteLink">Invite link · <span id="activeRoomCode"></span></label>
@@ -1596,7 +1607,7 @@ function updateLabels(){
  // In bot games the bot is always shown above the board, even when the
  // player chooses Black and the board itself is flipped.
  $("topName").textContent=botName;$("bottomName").textContent="You";
- $("topRating").textContent="ELO "+elo;$("bottomRating").textContent=sideName(humanColor);
+ $("topRating").textContent="ELO "+(selectedBot==="chatgpt"?1:elo);$("bottomRating").textContent=sideName(humanColor);
  for(const slot of ["top","bottom"]){
   const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";avatar.innerHTML="";
  }
@@ -2382,12 +2393,41 @@ function chooseBotMove(topMove){
   if(roll<0.96&&ranked.length)return ranked[Math.min(ranked.length-1,1+Math.floor(Math.random()*Math.min(3,ranked.length-1)))].uci;
   return uci(legal[Math.floor(Math.random()*legal.length)]);
  }
- // Each personality keeps its own published rating: weaker bots still make
- // rating-appropriate mistakes before their personality changes move preference.
- if(Math.random()<blunderChanceForElo())return uci(legal[Math.floor(Math.random()*legal.length)]);
+ // Each personality keeps its own playing strength. Melvin is not weakened:
+ // he still searches for and takes tactical opportunities, including opponent blunders.
  const candidates=engineCandidates.filter(c=>c&&c.uci&&legal.some(m=>uci(m)===c.uci));
  if(!candidates.length)return topMove;
  candidates.sort((a,b)=>(b.score??-99999)-(a.score??-99999));
+ if(selectedBot==="melvin"){
+  // Quiet opening phase: prefer natural knight/bishop development when it is
+  // close to the engine's best score. Never choose a quiet move that overlooks
+  // a clearly winning tactic or a serious opponent mistake.
+  const ply=game.history().length;
+  const topMoveObject=legal.find(m=>uci(m)===candidates[0].uci);
+  const topMoveIsTactical=!!(topMoveObject&&(topMoveObject.captured||topMoveObject.san.includes("+")||topMoveObject.san.includes("#")));
+  if(ply<12&&!topMoveIsTactical){
+   const bestScore=candidates[0].score??0;
+   const developed=candidates.map(c=>({c,m:legal.find(m=>uci(m)===c.uci)})).filter(x=>{
+    if(!x.m||x.m.captured||x.m.san.includes("+")||x.m.san.includes("#"))return false;
+    const piece=x.m.piece, from=x.m.from, to=x.m.to;
+    if(piece!=="n"&&piece!=="b")return false;
+    const rank=from[1], targetRank=to[1];
+    const isHome=(piece==="n"&&(from==="b1"||from==="g1"||from==="b8"||from==="g8"))||(piece==="b"&&(from==="c1"||from==="f1"||from==="c8"||from==="f8"));
+    return isHome&&targetRank!==rank&&(bestScore-(x.c.score??-99999))<=110;
+   });
+   if(developed.length){
+    // Choose the strongest among the natural developing moves rather than a random one.
+    developed.sort((a,b)=>(b.c.score??-99999)-(a.c.score??-99999));
+    if(Math.random()<0.88)return developed[0].c.uci;
+   }
+  }
+  // Once developed, play the engine's top continuation almost all the time.
+  // A small 1500-Elo error rate remains, but tactical punishments are retained.
+  if(Math.random()<0.02)return uci(legal[Math.floor(Math.random()*legal.length)]);
+  return candidates[0].uci;
+ }
+ // Other personalities make rating-appropriate mistakes before their move preference.
+ if(Math.random()<blunderChanceForElo())return uci(legal[Math.floor(Math.random()*legal.length)]);
  const roll=Math.random();
  let index=elo<=500?Math.floor(Math.random()*4):elo<=900?(roll<.76?0:roll<.92?1:roll<.98?2:3):elo<=1200?(roll<.82?0:roll<.94?1:roll<.985?2:3):roll<.90?0:roll<.98?1:2;
  const ranked=candidates.slice(0,Math.min(4,candidates.length));
@@ -2665,13 +2705,13 @@ $("copyInviteBtn").onclick=async ()=>{
 };
 function selectBot(which){
  selectedBot=which;
- const bots={chatgpt:{name:"ChatGPT",elo:1200},tempo:{name:"Tempo",elo:300},bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000}};
+ const bots={chatgpt:{name:"ChatGPT",elo:1200},tempo:{name:"Tempo",elo:300},bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000},melvin:{name:"Melvin",elo:1500}};
  const fixed=bots[which];
  botName=fixed?fixed.name:"Computer";
  $("computerBotCard").classList.toggle("selected",which==="computer");
- for(const id of ["chatgpt","tempo","bob","duolingo"]) $(id+"BotCard").classList.toggle("selected",which===id);
+ for(const id of ["chatgpt","tempo","bob","duolingo","melvin"]) $(id+"BotCard").classList.toggle("selected",which===id);
  $("computerBotDetails").hidden=which!=="computer";
- for(const id of ["chatgpt","bob","duolingo","tempo"]) $(id+"BotDetails").hidden=which!==id;
+ for(const id of ["chatgpt","bob","duolingo","tempo","melvin"]) $(id+"BotDetails").hidden=which!==id;
  if(fixed){elo=fixed.elo;$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
  else {elo=Number($("botElo").value);$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
  $("elo").disabled=!!fixed;
@@ -2681,6 +2721,7 @@ $("computerBotCard").onclick=()=>selectBot("computer");
 $("bobBotCard").onclick=()=>selectBot("bob");
 $("duolingoBotCard").onclick=()=>selectBot("duolingo");
 $("tempoBotCard").onclick=()=>selectBot("tempo");
+$("melvinBotCard").onclick=()=>selectBot("melvin");
 $("botElo").addEventListener("input",event=>{
  elo=Number(event.target.value);
  $("botEloValue").textContent=elo+" Elo";
@@ -2689,7 +2730,7 @@ $("botElo").addEventListener("input",event=>{
 });
 $("botPlayBtn").onclick=()=>{
  if(online)leaveOnline();
- const fixedBotRatings={chatgpt:1200,tempo:300,bob:700,duolingo:1000};
+ const fixedBotRatings={chatgpt:1200,tempo:300,bob:700,duolingo:1000,melvin:1500};
  if(Object.prototype.hasOwnProperty.call(fixedBotRatings,selectedBot))elo=fixedBotRatings[selectedBot];
  else elo=Number($("botElo").value);
  $("elo").value=elo;$("eloValue").textContent=elo+" ELO";
