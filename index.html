@@ -267,7 +267,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 .fixed-rating{font-size:32px;font-weight:900;color:var(--text);margin-top:8px}.fixed-rating span{font-size:12px;color:var(--muted);letter-spacing:1px}
 .blob-detail-art{height:95px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
 .big-blob{transform:scale(1.15)}
-.player-strip .avatar{display:none}.player-strip .avatar.tim-avatar{display:grid;width:42px;height:42px;flex:0 0 42px;background:transparent;border-radius:0;overflow:hidden}.player-strip .avatar.tim-avatar img{width:100%;height:100%;object-fit:contain;display:block}
+.player-strip .avatar{display:none}.player-strip .avatar.bot-avatar{display:grid;width:42px;height:42px;flex:0 0 42px;background:transparent;border-radius:0;overflow:hidden}.player-strip .avatar.bot-avatar img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:760px){.bot-layout{grid-template-columns:1fr}.bot-detail{min-height:0}.bot-card{min-height:92px}}
 
 @media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
@@ -331,19 +331,29 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
  <p class="hub-sub">Choose who you want to challenge.</p>
  <div class="bot-layout">
   <div class="bot-list" aria-label="Chess bots">
-   <button type="button" class="bot-card selected" id="computerBotCard">
+   <button type="button" class="bot-card" id="computerBotCard">
     <div class="bot-card-art computer-art"><span class="computer-screen"></span><span class="computer-base"></span></div>
     <span class="bot-card-copy"><strong>Computer</strong><small>Set any rating from 1 to 3200 Elo</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
-   <button type="button" class="bot-card" id="blobBotCard">
-    <img class="blob-art" src="./bob.png" alt="Tim the blob">
-    <span class="bot-card-copy"><strong>Tim</strong><small>A silly little blob · 700 Elo</small></span>
+   <button type="button" class="bot-card selected" id="bobBotCard">
+    <img class="blob-art" src="./bob.png" alt="Bob">
+    <span class="bot-card-copy"><strong>Bob</strong><small>700 Elo</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+   <button type="button" class="bot-card" id="duolingoBotCard">
+    <img class="blob-art" src="./duolingo.png" alt="Duolingo">
+    <span class="bot-card-copy"><strong>Duolingo</strong><small>1000 Elo</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+   <button type="button" class="bot-card" id="tempoBotCard">
+    <img class="blob-art" src="./tempo.png" alt="Tempo">
+    <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
   </div>
   <aside class="bot-detail" id="botDetail">
-   <div id="computerBotDetails">
+   <div id="computerBotDetails" hidden="">
     <div class="bot-detail-kicker">CHESSON BOT</div>
     <h2>Computer</h2>
     <p>Choose any strength you like. The computer will adjust its play to your selected Elo.</p>
@@ -351,12 +361,20 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <div class="bot-elo-line"><strong id="botEloValue">1500 Elo</strong><span>1–3200</span></div>
     <input id="botElo" type="range" min="1" max="3200" step="1" value="1500">
    </div>
-   <div id="blobBotDetails" hidden="">
-    <div class="blob-detail-art"><img class="blob-art big-blob" src="./bob.png" alt="Tim the blob"></div>
-    <div class="bot-detail-kicker">CHESSON BOT</div>
-    <h2>Tim</h2>
-    <p>Tim is a tiny, goofy blob who tries his best. He gets distracted, makes questionable decisions, and is rated at exactly 700 Elo.</p>
-    <div class="fixed-rating">700 <span>ELO</span></div>
+   <div id="bobBotDetails">
+    <div class="blob-detail-art"><img class="blob-art big-blob" src="./bob.png" alt="Bob"></div>
+    <div class="bot-detail-kicker">CHESSON BOT</div><h2>Bob</h2>
+    <p>Bob is rated at exactly 700 Elo.</p><div class="fixed-rating">700 <span>ELO</span></div>
+   </div>
+   <div id="duolingoBotDetails" hidden="">
+    <div class="blob-detail-art"><img class="blob-art big-blob" src="./duolingo.png" alt="Duolingo"></div>
+    <div class="bot-detail-kicker">CHESSON BOT</div><h2>Duolingo</h2>
+    <p>Duolingo is rated at exactly 1000 Elo.</p><div class="fixed-rating">1000 <span>ELO</span></div>
+   </div>
+   <div id="tempoBotDetails" hidden="">
+    <div class="blob-detail-art"><img class="blob-art big-blob" src="./tempo.png" alt="Tempo"></div>
+    <div class="bot-detail-kicker">CHESSON BOT</div><h2>Tempo</h2>
+    <p>Tempo is rated at exactly 300 Elo.</p><div class="fixed-rating">300 <span>ELO</span></div>
    </div>
    <div class="bot-side-picker">
     <label>Play as</label>
@@ -593,10 +611,10 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <label for="elo">Bot strength</label>
    <div class="range-row">
     <span>1</span>
-    <span class="elo-number" id="eloValue">1500 ELO</span>
+    <span class="elo-number" id="eloValue">700 ELO</span>
     <span>3200</span>
    </div>
-   <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
+   <input id="elo" type="range" min="1" max="3200" step="1" value="1500" disabled="">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
   <div class="status" id="status" role="status">Engine startup failed: Failed to construct 'Worker': Script at 'file:///C:/Users/KChu1/Downloads/engine/stockfish-19-lite-single.js' cannot be accessed from origin 'null'.</div>
@@ -1545,7 +1563,7 @@ function updateLabels(){
   for (const [slot, color] of [["top", topColor], ["bottom", orientation]]) {
    $(slot + "Name").textContent = color === humanColor ? "You" : "Opponent";
    $(slot + "Rating").textContent = sideName(color);
-   $(slot + "Avatar").classList.remove("tim-avatar");
+   $(slot + "Avatar").classList.remove("bot-avatar");
    $(slot + "Avatar").textContent = color === "w" ? "♙" : "♟";
   }
   renderCapturedMaterial();
@@ -1555,11 +1573,12 @@ function updateLabels(){
  $("topRating").textContent=humanColor==="w"?"ELO "+elo:"Black";$("bottomRating").textContent=humanColor==="w"?"White":"ELO "+elo;
  const botSlot=humanColor==="w"?"top":"bottom";
  for(const slot of ["top","bottom"]){
-  const avatar=$(slot+"Avatar");avatar.classList.remove("tim-avatar");avatar.textContent="";
+  const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";
  }
- if(selectedBot==="blob"){
-  const avatar=$(botSlot+"Avatar");avatar.classList.add("tim-avatar");
-  avatar.innerHTML='<img src="./bob.png" alt="Tim the blob">';
+ const botAssets={bob:{file:"bob.png",name:"Bob"},duolingo:{file:"duolingo.png",name:"Duolingo"},tempo:{file:"tempo.png",name:"Tempo"}};
+ if(botAssets[selectedBot]){
+  const avatar=$(botSlot+"Avatar"),bot=botAssets[selectedBot];avatar.classList.add("bot-avatar");
+  avatar.innerHTML='<img src="./'+bot.file+'" alt="'+bot.name+'">';
  }
  renderCapturedMaterial();renderClocks();
 }
@@ -1678,7 +1697,7 @@ function renderHistoryList(){const list=$("historyList"),records=readGameHistory
 function openReview(id){
  const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
  if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
- if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==6)&&reviewRecord.fens)analyzeSavedGame(id);
+ if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==7)&&reviewRecord.fens)analyzeSavedGame(id);
  renderHistoryList();renderReview();
 }
 const REVIEW_QUALITY={
@@ -1715,17 +1734,14 @@ function renderReview(){
  if(!reviewPly){info.textContent="Starting position";}else{
   const san=reviewRecord.sans[reviewPly-1],quality=lastQuality,move=document.createElement("strong");move.textContent=san;info.append(move,document.createTextNode(" · "));
   if(REVIEW_QUALITY[quality]){const meta=REVIEW_QUALITY[quality],wrap=document.createElement("span"),symbol=document.createElement("span"),name=document.createElement("span");wrap.className="review-quality-wrap quality-"+meta.cls;symbol.className="review-quality-icon";symbol.innerHTML=qualitySvg(quality);name.className="review-quality-name";name.textContent=quality;wrap.append(symbol,name);info.append(wrap);}
-  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?`Quick analysis… ${reviewRecord.quality?.length||0}/${reviewRecord.sans.length} moves done`:reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
+  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?`Fast review… ${reviewRecord.quality?.length||0}/${reviewRecord.sans.length} moves done`:reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
  }
 }
 function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
 
-// Post-game review uses a separate Stockfish worker. For each move it compares
-// the engine's best move continuation with the position after the move played.
-// Both candidate positions have the opponent to move, so their UCI scores are
-// directly comparable after converting them to the mover's perspective.
+// Post-game review uses one short Stockfish search per move to keep results fast.
 let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
-const REVIEW_ANALYSIS_VERSION=6;
+const REVIEW_ANALYSIS_VERSION=7;
 function ensureReviewWorker(){
  if(reviewWorker)return;
  try{
@@ -1756,7 +1772,7 @@ function reviewNextPosition(phase){
  else if(phase==="best")fen=reviewCurrent.bestFen;
  else fen=reviewCurrent.fens[idx+1];
  reviewWorker.postMessage("position fen "+fen);
- reviewWorker.postMessage("go depth 10");
+ reviewWorker.postMessage("go movetime 40");
 }
 function reviewUciToFen(fen,uci){
  if(!uci||uci==="(none)"||uci.length<4)return null;
@@ -1783,40 +1799,26 @@ function onReviewEngineLine(line){
  if(!reviewCurrent)return;
  if(line.startsWith("info ")){
   const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0,score=reviewScoreCp(line);
-  if(depth>=8&&score!==null)reviewScore=score;
+  if(depth>=4&&score!==null)reviewScore=score;
   return;
  }
  if(!line.startsWith("bestmove "))return;
- const best=line.split(/\s+/)[1];
- if(reviewPhase==="before"){
-  const beforeFen=reviewCurrent.fens[reviewCurrent.index];
-  reviewCurrent.engineBest=best;
-  reviewCurrent.bestFen=reviewUciToFen(beforeFen,best);
-  if(!reviewCurrent.bestFen){reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;saveReviewProgress();if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();return}
-  reviewNextPosition("best");return;
+ const best=line.split(/\s+/)[1],idx=reviewCurrent.index,fen=reviewCurrent.fens[idx];
+ const position=new Chess(fen),legalBefore=position.moves(),played=position.move(reviewCurrent.sans[idx]);
+ if(!played){reviewCurrent.quality.push("Unclassified");}
+ else if(isLocalBookMove(reviewCurrent,idx)){reviewCurrent.quality.push("Book");}
+ else if(legalBefore.length===1){reviewCurrent.quality.push("Forced");}
+ else{
+  const playedUci=played.from+played.to+(played.promotion||"");
+  // One short Stockfish search per move keeps review responsive. A matching
+  // engine move is Best; other legal choices receive a conservative Good
+  // label rather than being falsely called mistakes without a second search.
+  reviewCurrent.quality.push(best===playedUci?"Best":"Good");
  }
- if(reviewPhase==="best"){
-  reviewCurrent.bestScore=reviewScore;
-  reviewNextPosition("played");return;
- }
- // Stockfish reports score from the side-to-move perspective. Both the best
- // continuation and played continuation now have the opponent to move.
- const playedScore=reviewScore;
- // Never invent a zero evaluation when Stockfish failed to report a score.
- // That used to create huge artificial losses and label ordinary moves inaccurate.
- if(reviewCurrent.bestScore===null||playedScore===null){
-  reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;saveReviewProgress();
-  if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();
-  return;
- }
- const bestForMover=-reviewCurrent.bestScore;
- const playedForMover=-playedScore;
- const loss=Math.max(0,bestForMover-playedForMover);
- const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,loss);
- reviewCurrent.quality.push(quality);reviewCurrent.index++;saveReviewProgress();
+ reviewCurrent.index++;saveReviewProgress();
  if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
  finishReviewAnalysis();
- }
+}
 function expectedScore(cp){return 1/(1+Math.pow(10,-Math.max(-1200,Math.min(1200,cp))/400));}
 const LOCAL_OPENING_BOOK=[
  "e4 e5 Nf3 Nc6 Bb5","e4 e5 Nf3 Nc6 Bc4","e4 e5 Nf3 Nc6 d4","e4 e5 Nf3 Nc6 Nc3 Nf6",
@@ -2545,18 +2547,21 @@ $("copyInviteBtn").onclick=async ()=>{
 };
 function selectBot(which){
  selectedBot=which;
- const isBlob=which==="blob";
- botName=isBlob?"Tim":"Computer";
- $("computerBotCard").classList.toggle("selected",!isBlob);
- $("blobBotCard").classList.toggle("selected",isBlob);
- $("computerBotDetails").hidden=isBlob;
- $("blobBotDetails").hidden=!isBlob;
- if(isBlob){elo=700;$("elo").value=700;$("eloValue").textContent="700 ELO";}
+ const bots={bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000},tempo:{name:"Tempo",elo:300}};
+ const fixed=bots[which];
+ botName=fixed?fixed.name:"Computer";
+ $("computerBotCard").classList.toggle("selected",which==="computer");
+ for(const id of ["bob","duolingo","tempo"]) $(id+"BotCard").classList.toggle("selected",which===id);
+ $("computerBotDetails").hidden=which!=="computer";
+ for(const id of ["bob","duolingo","tempo"]) $(id+"BotDetails").hidden=which!==id;
+ if(fixed){elo=fixed.elo;$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
  else {elo=Number($("botElo").value);$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
- $("elo").disabled=isBlob;
+ $("elo").disabled=!!fixed;
 }
 $("computerBotCard").onclick=()=>selectBot("computer");
-$("blobBotCard").onclick=()=>selectBot("blob");
+$("bobBotCard").onclick=()=>selectBot("bob");
+$("duolingoBotCard").onclick=()=>selectBot("duolingo");
+$("tempoBotCard").onclick=()=>selectBot("tempo");
 $("botElo").addEventListener("input",event=>{
  elo=Number(event.target.value);
  $("botEloValue").textContent=elo+" Elo";
@@ -2565,7 +2570,8 @@ $("botElo").addEventListener("input",event=>{
 });
 $("botPlayBtn").onclick=()=>{
  if(online)leaveOnline();
- if(selectedBot==="blob")elo=700;
+ const fixedBotRatings={bob:700,duolingo:1000,tempo:300};
+ if(Object.prototype.hasOwnProperty.call(fixedBotRatings,selectedBot))elo=fixedBotRatings[selectedBot];
  else elo=Number($("botElo").value);
  $("elo").value=elo;$("eloValue").textContent=elo+" ELO";
  showPage("game");
