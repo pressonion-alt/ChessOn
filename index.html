@@ -241,7 +241,9 @@ html.lichess-piece-set .next-square.selected .piece-image{transform:translateY(-
 html:not(.lichess-piece-set) .drag-ghost,html:not(.lichess-piece-set) .next-drag-ghost{transform:translate(-50%,-50%) scale(1.573)}
 html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{transform:translate(-50%,-50%) scale(1.144)}
 
-.history-layout{display:grid;grid-template-columns:minmax(230px,320px) minmax(300px,1fr);gap:18px;align-items:start}.history-list{display:grid;gap:8px;max-height:65vh;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px}.history-item.active{outline:2px solid var(--accent)}.history-item small{display:block;color:var(--muted);margin-top:4px}.review-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.review-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,540px);aspect-ratio:1;margin:12px auto;overflow:hidden}.review-square{display:grid;place-items:center;aspect-ratio:1}.review-square.light{background:var(--light)}.review-square.dark{background:var(--dark)}.review-square img{width:84%;height:84%;object-fit:contain}.review-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px} .review-quality-wrap{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:var(--text);vertical-align:middle}.review-quality-icon{width:38px;height:38px;min-width:38px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:21px;font-weight:900;line-height:1;text-shadow:1px 2px 1px #0005;box-shadow:0 2px 1px #0003}.review-quality-name{font-weight:800}.quality-brilliant .review-quality-icon{background:#28bca8}.quality-blunder .review-quality-icon{background:#ef382e}.quality-book .review-quality-icon{background:#cda47f;color:#fff}.quality-forced .review-quality-icon{background:#91a98a}.quality-miss .review-quality-icon{background:#ef7168}.quality-missed-win .review-quality-icon{background:#d8ae13}.quality-inaccuracy .review-quality-icon{background:#f0c51d}.quality-mistake .review-quality-icon{background:#f6a052}.quality-good .review-quality-icon{background:#789568}.quality-excellent .review-quality-icon{background:#80b747}.quality-best .review-quality-icon{background:#80b747}.quality-great .review-quality-icon{background:#78a0bf}.quality-brilliant .review-quality-name{color:#28bca8}.quality-blunder .review-quality-name{color:#ef382e}.quality-book .review-quality-name{color:#c49a72}.quality-forced .review-quality-name{color:#91a98a}.quality-miss .review-quality-name{color:#ef7168}.quality-missed-win .review-quality-name{color:#d8ae13}.quality-inaccuracy .review-quality-name{color:#d4a900}.quality-mistake .review-quality-name{color:#e99543}.quality-good .review-quality-name{color:#789568}.quality-excellent .review-quality-name,.quality-best .review-quality-name{color:#80b747}.quality-great .review-quality-name{color:#78a0bf}@media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
+.history-layout{display:grid;grid-template-columns:minmax(230px,320px) minmax(300px,1fr);gap:18px;align-items:start}.history-list{display:grid;gap:8px;max-height:65vh;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px}.history-item.active{outline:2px solid var(--accent)}.history-item small{display:block;color:var(--muted);margin-top:4px}.review-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.review-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,540px);aspect-ratio:1;margin:12px auto;overflow:hidden}.review-square{display:grid;place-items:center;aspect-ratio:1}.review-square.light{background:var(--light)}.review-square.dark{background:var(--dark)}.review-square img{width:77%;height:77%;object-fit:contain;pointer-events:none;user-select:none}
+html:not(.lichess-piece-set) .review-square img{transform:scale(1.573)}
+html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px} .review-quality-wrap{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:var(--text);vertical-align:middle}.review-quality-icon{width:38px;height:38px;min-width:38px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:21px;font-weight:900;line-height:1;text-shadow:1px 2px 1px #0005;box-shadow:0 2px 1px #0003}.review-quality-name{font-weight:800}.quality-brilliant .review-quality-icon{background:#28bca8}.quality-blunder .review-quality-icon{background:#ef382e}.quality-book .review-quality-icon{background:#cda47f;color:#fff}.quality-forced .review-quality-icon{background:#91a98a}.quality-miss .review-quality-icon{background:#ef7168}.quality-missed-win .review-quality-icon{background:#d8ae13}.quality-inaccuracy .review-quality-icon{background:#f0c51d}.quality-mistake .review-quality-icon{background:#f6a052}.quality-good .review-quality-icon{background:#789568}.quality-excellent .review-quality-icon{background:#80b747}.quality-best .review-quality-icon{background:#80b747}.quality-great .review-quality-icon{background:#78a0bf}.quality-brilliant .review-quality-name{color:#28bca8}.quality-blunder .review-quality-name{color:#ef382e}.quality-book .review-quality-name{color:#c49a72}.quality-forced .review-quality-name{color:#91a98a}.quality-miss .review-quality-name{color:#ef7168}.quality-missed-win .review-quality-name{color:#d8ae13}.quality-inaccuracy .review-quality-name{color:#d4a900}.quality-mistake .review-quality-name{color:#e99543}.quality-good .review-quality-name{color:#789568}.quality-excellent .review-quality-name,.quality-best .review-quality-name{color:#80b747}.quality-great .review-quality-name{color:#78a0bf}@media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
 </style>
 <style>
 #chessonAdmin{width:min(700px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 16px 64px #0006}
@@ -265,15 +267,15 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
 <aside class="left-sidebar">
  <div class="sidebar-logo">Chess<span>On</span></div>
  <nav class="sidebar-nav">
-  <button id="navPlay" class="">♟ &nbsp; Play</button>
+  <button id="navPlay" class="active">♟ &nbsp; Play</button>
   <button id="navThemes" class="">▦ &nbsp; Themes</button>
   <button id="navHistory" class="">◷ &nbsp; History</button>
-  <button id="navNextMove" class="active">➜ &nbsp; Next Move</button>
-  <button id="navSpecialInstructions" class="">✦ &nbsp; Extra</button>
+  <button id="navNextMove" class="">➜ &nbsp; Next Move</button>
+  <button id="navSpecialInstructions" class="">✦ &nbsp; Advanced</button>
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
-<section class="page" id="playHub">
+<section class="page visible" id="playHub">
  <h1 class="hub-title">Play ChessOn</h1>
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
@@ -375,7 +377,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
 
 <section class="page" id="historyPage"><h1 class="hub-title">Game History</h1><p class="hub-sub">Completed games saved on this device.</p><div class="history-layout"><div><h2 class="section-title">Recent games</h2><div class="history-list" id="historyList"><p class="hub-sub">No completed games yet.</p></div></div><section class="review-panel"><h2 id="reviewTitle">Choose a game</h2><p class="hub-sub" id="reviewSummary">Select a game to review.</p><div class="review-board" id="reviewBoard"></div><div class="review-controls"><button id="reviewPrev" type="button">←</button><span id="reviewMoveLabel">Move 0 / 0</span><button id="reviewNext" type="button">→</button></div><div id="reviewMoveInfo" class="hub-sub" style="text-align:center">Choose a game to begin.</div></section></div></section>
 <section class="page" id="specialInstructionsPage">
- <h1 class="hub-title">Extra</h1>
+ <h1 class="hub-title">Advanced</h1>
  <p class="hub-sub">Choose a guide to learn more about ChessOn.</p>
  <div class="instruction-buttons" id="instructionButtons">
   <button type="button" class="instruction-choice" id="arrowInstructionBtn">Arrow Instruction</button>
@@ -461,7 +463,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
  </section>
 </section>
 
- <section class="page visible" id="nextMovePage">
+ <section class="page" id="nextMovePage">
  <h1 class="hub-title">Next Move</h1>
  <p class="hub-sub">Play a normal chess game and see Stockfish’s top three moves for whoever’s turn it is.</p>
  <div class="next-layout">
@@ -472,7 +474,7 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
   </section>
   <aside class="next-side"><div class="next-side-content">
    <h2 class="section-title">Best moves</h2>
-   <div class="next-status" id="nextStatus">Could not load Stockfish. Check the engine folder.</div>
+   <div class="next-status" id="nextStatus">Analyzing best moves for White…</div>
    <div class="next-move-list" id="nextMoveList"></div>
    <div class="next-hint">The numbered arrows show Stockfish’s top 3 moves for the side whose turn it is. 1 is the best move. Make a move and the suggestions automatically switch to the other side.</div>
   </div></aside>
@@ -1576,19 +1578,118 @@ function makeMove(move,animate=true){
 
 const HISTORY_KEY="chesson-game-history-v1";let reviewRecord=null,reviewPly=0;
 function readGameHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{return []}}
+function writeGameHistory(records){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(records.slice(0,250)))}catch(e){console.warn("Could not save ChessOn history",e)}}
 function saveCompletedGame(){
  const sans=game.history();if(!sans.length)return;
- const records=readGameHistory();const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
+ const records=readGameHistory();
+ // Store every exact position so review analysis can compare the played move
+ // with Stockfish's best continuation without relying on SAN-only guesses.
+ const replay=new Chess(),fens=[replay.fen()];
+ for(const san of sans){if(!replay.move(san))return;fens.push(replay.fen());}
+ const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
  const result=online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw";
- records.unshift({id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),quality:sans.map((m,i)=>i<10?"Book":"Good")});
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify(records.slice(0,250)))}catch(e){console.warn("Could not save ChessOn history",e)}
- renderHistoryList();
+ const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending"};
+ records.unshift(record);writeGameHistory(records);renderHistoryList();
+ analyzeSavedGame(id);
 }
+
 function renderHistoryList(){const list=$("historyList"),records=readGameHistory();list.innerHTML="";if(!records.length){list.innerHTML='<p class="hub-sub">No completed games yet.</p>';return;}records.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="history-item"+(reviewRecord?.id===r.id?" active":"");const d=new Date(r.date);const left=document.createElement("span"),right=document.createElement("strong"),small=document.createElement("small");left.textContent=r.mode;small.textContent=d.toLocaleDateString()+" · "+r.sans.length+" moves";left.append(small);right.textContent=r.result==="win"?"Won":r.result==="loss"?"Lost":"Draw";right.style.color=r.result==="win"?"#25a56a":r.result==="loss"?"#e05252":"#c49b32";b.append(left,right);b.onclick=()=>openReview(r.id);list.append(b)});}
-function openReview(id){reviewRecord=readGameHistory().find(x=>x.id===id)||null;reviewPly=0;renderHistoryList();renderReview();}
+function openReview(id){
+ const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
+ if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
+ if(reviewRecord&&reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing"&&reviewRecord.fens)analyzeSavedGame(id);
+ renderHistoryList();renderReview();
+}
 const REVIEW_QUALITY={"Brilliant":{icon:"‼",cls:"brilliant"},"Blunder":{icon:"⁇",cls:"blunder"},"Book":{icon:"▤",cls:"book"},"Forced":{icon:"➜",cls:"forced"},"Miss":{icon:"✕",cls:"miss"},"Missed Win":{icon:"−",cls:"missed-win"},"Inaccuracy":{icon:"?!",cls:"inaccuracy"},"Mistake":{icon:"?",cls:"mistake"},"Good":{icon:"✓",cls:"good"},"Excellent":{icon:"👍",cls:"excellent"},"Best":{icon:"★",cls:"best"},"Great":{icon:"!",cls:"great"}};
-function renderReview(){if(!reviewRecord)return;$("reviewTitle").textContent=reviewRecord.mode+" · "+(reviewRecord.result==="win"?"Won":reviewRecord.result==="loss"?"Lost":"Draw");$("reviewSummary").textContent=new Date(reviewRecord.date).toLocaleString()+" · "+reviewRecord.sans.length+" plies";const replay=new Chess();for(let i=0;i<reviewPly;i++)replay.move(reviewRecord.sans[i]);const board=$("reviewBoard");board.innerHTML="";const matrix=replay.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement("div");sq.className="review-square "+((r+c)%2===0?"light":"dark");const piece=matrix[r][c];if(piece){const img=document.createElement("img");img.src=PIECE_IMAGES[piece.color+piece.type];img.alt=piece.color+piece.type;sq.append(img)}board.append(sq)}$("reviewMoveLabel").textContent="Move "+reviewPly+" / "+reviewRecord.sans.length;const info=$("reviewMoveInfo");info.innerHTML="";if(!reviewPly){info.textContent="Starting position"}else{const san=reviewRecord.sans[reviewPly-1],quality=REVIEW_QUALITY[reviewRecord.quality?.[reviewPly-1]]?reviewRecord.quality[reviewPly-1]:"Good",meta=REVIEW_QUALITY[quality],move=document.createElement("strong"),wrap=document.createElement("span"),symbol=document.createElement("span"),name=document.createElement("span");move.textContent=san;wrap.className="review-quality-wrap quality-"+meta.cls;symbol.className="review-quality-icon";symbol.textContent=meta.icon;name.className="review-quality-name";name.textContent=quality;wrap.append(symbol,name);info.append(move,document.createTextNode(" · "),wrap)}}
+function renderReview(){if(!reviewRecord)return;$("reviewTitle").textContent=reviewRecord.mode+" · "+(reviewRecord.result==="win"?"Won":reviewRecord.result==="loss"?"Lost":"Draw");$("reviewSummary").textContent=new Date(reviewRecord.date).toLocaleString()+" · "+reviewRecord.sans.length+" plies";const replay=new Chess();for(let i=0;i<reviewPly;i++)replay.move(reviewRecord.sans[i]);const board=$("reviewBoard");board.innerHTML="";const matrix=replay.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement("div");sq.className="review-square "+((r+c)%2===0?"light":"dark");const piece=matrix[r][c];if(piece){const img=document.createElement("img");img.className="review-piece-image";img.src=PIECE_IMAGES[piece.color+piece.type];img.alt=piece.color+piece.type;sq.append(img)}board.append(sq)}$("reviewMoveLabel").textContent="Move "+reviewPly+" / "+reviewRecord.sans.length;const info=$("reviewMoveInfo");info.innerHTML="";if(!reviewPly){info.textContent="Starting position"}else{const san=reviewRecord.sans[reviewPly-1],quality=reviewRecord.quality?.[reviewPly-1],move=document.createElement("strong");move.textContent=san;info.append(move,document.createTextNode(" · "));if(REVIEW_QUALITY[quality]){const meta=REVIEW_QUALITY[quality],wrap=document.createElement("span"),symbol=document.createElement("span"),name=document.createElement("span");wrap.className="review-quality-wrap quality-"+meta.cls;symbol.className="review-quality-icon";symbol.textContent=meta.icon;name.className="review-quality-name";name.textContent=quality;wrap.append(symbol,name);info.append(wrap)}else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?"Stockfish analyzing…":reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending)}}}
 function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
+
+// Post-game review uses its own Stockfish worker so it never interrupts the
+// live AI game or multiplayer connection. Each move is evaluated twice:
+// best evaluation before the move, then the resulting position after it.
+let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
+function ensureReviewWorker(){
+ if(reviewWorker)return;
+ try{
+  reviewWorker=new Worker("./engine/stockfish-19-lite-single.js");
+  reviewWorker.onmessage=e=>onReviewEngineLine(String(e.data));
+  reviewWorker.onerror=()=>{reviewWorkerReady=false;reviewWorker?.terminate();reviewWorker=null;failReviewQueue("Stockfish could not load; check the engine folder.")};
+  reviewWorker.postMessage("uci");
+ }catch(e){failReviewQueue("Stockfish could not start.")}
+}
+function analyzeSavedGame(id){
+ const record=readGameHistory().find(x=>x.id===id);if(!record)return;
+ if(!record.fens||record.fens.length!==record.sans.length+1){record.analysisStatus="unavailable";writeGameHistory(readGameHistory().map(x=>x.id===id?record:x));return}
+ record.analysisStatus="analyzing";writeGameHistory(readGameHistory().map(x=>x.id===id?record:x));
+ reviewQueue.push({id,index:0,quality:[],fens:record.fens,sans:record.sans});ensureReviewWorker();if(reviewWorkerReady&&!reviewCurrent)startNextReviewAnalysis();
+ if(reviewRecord?.id===id)renderReview();
+}
+function startNextReviewAnalysis(){
+ if(reviewCurrent||!reviewQueue.length||!reviewWorkerReady)return;
+ reviewCurrent=reviewQueue.shift();reviewCurrent.index=0;reviewNextPosition("before");
+}
+function reviewNextPosition(phase){
+ if(!reviewCurrent)return;
+ reviewPhase=phase;reviewScore=null;reviewBestMove=null;
+ const idx=reviewCurrent.index;
+ const fen=phase==="before"?reviewCurrent.fens[idx]:reviewCurrent.fens[idx+1];
+ reviewWorker.postMessage("position fen "+fen);
+ reviewWorker.postMessage("go depth 13");
+}
+function onReviewEngineLine(line){
+ if(line==="uciok"){reviewWorker.postMessage("isready");return}
+ if(line==="readyok"){reviewWorkerReady=true;startNextReviewAnalysis();return}
+ if(!reviewCurrent)return;
+ if(line.startsWith("info ")){
+  const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0;
+  const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
+  if(depth>=10){reviewScore=cp?Number(cp[1])/100:mate?(Number(mate[1])>0?99:-99):reviewScore}
+  return;
+ }
+ if(line.startsWith("bestmove ")){
+  const best=line.split(/\s+/)[1];if(best&&best!=="(none)")reviewBestMove=best;
+  if(reviewPhase==="before"){reviewCurrent.before=reviewScore??0;reviewCurrent.best=reviewBestMove;reviewNextPosition("after");return}
+  const playedForMover=-(reviewScore??0); // after-move score is from opponent's POV
+  const bestForMover=reviewCurrent.before;
+  const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,bestForMover,playedForMover,reviewBestMove);
+  reviewCurrent.quality.push(quality);reviewCurrent.index++;
+  if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
+  finishReviewAnalysis();
+ }
+}
+function expectedScore(cp){return 1/(1+Math.pow(10,-Math.max(-12,Math.min(12,cp))/4));}
+function classifyReviewedMove(job,index,bestCp,playedCp,opponentBestMove){
+ const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],m=g.move(san);if(!m)return "Mistake";
+ const legal=g.moves().length;
+ if(legal===1)return "Forced";
+ const loss=Math.max(0,expectedScore(bestCp)-expectedScore(playedCp));
+ // Brilliant is deliberately rare: the opponent's best reply must take the
+ // moved piece, and the sacrifice must still leave a clearly winning eval.
+ const bestReply=opponentBestMove||"",takesMovedSquare=bestReply.length>=4&&bestReply.slice(2,4)===m.to;
+ const pieceValue={p:1,n:3,b:3,r:5,q:9,k:99};
+ const sacrificed=(pieceValue[m.piece]||0)>=3&&takesMovedSquare;
+ if(sacrificed&&playedCp>=1.5&&loss<0.04)return "Brilliant";
+ if(bestCp>=1.5&&playedCp<0.5)return "Missed Win";
+ if(bestCp>=1.5&&playedCp>=0.5&&loss>=0.05)return "Miss";
+ if(loss<0.005)return "Best";
+ if(loss<0.02)return "Excellent";
+ if(loss<0.05)return "Good";
+ if(loss<0.10)return "Inaccuracy";
+ if(loss<0.20)return "Mistake";
+ return "Blunder";
+}
+function finishReviewAnalysis(){
+ const job=reviewCurrent;reviewCurrent=null;
+ const records=readGameHistory(),r=records.find(x=>x.id===job.id);
+ if(r){r.quality=job.quality;r.analysisStatus="complete";writeGameHistory(records)}
+ if(reviewRecord?.id===job.id){reviewRecord=readGameHistory().find(x=>x.id===job.id)||null;renderReview()}
+ renderHistoryList();startNextReviewAnalysis();
+}
+function failReviewQueue(message){
+ const jobs=[...(reviewCurrent?[reviewCurrent]:[]),...reviewQueue];reviewCurrent=null;reviewQueue=[];
+ const ids=new Set(jobs.map(x=>x.id)),records=readGameHistory();for(const r of records)if(ids.has(r.id)){r.analysisStatus="unavailable";r.analysisError=message}writeGameHistory(records);
+ if(reviewRecord&&ids.has(reviewRecord.id)){reviewRecord=records.find(x=>x.id===reviewRecord.id)||reviewRecord;renderReview()}
+}
 
 function showGameOver(){
  gameStarted=false;clockRunning=false;
