@@ -243,7 +243,37 @@ html.lichess-piece-set .drag-ghost,html.lichess-piece-set .next-drag-ghost{trans
 
 .history-layout{display:grid;grid-template-columns:minmax(230px,320px) minmax(300px,1fr);gap:18px;align-items:start}.history-list{display:grid;gap:8px;max-height:65vh;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px}.history-item.active{outline:2px solid var(--accent)}.history-item small{display:block;color:var(--muted);margin-top:4px}.review-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.review-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,540px);aspect-ratio:1;margin:12px auto;overflow:hidden}.review-square{display:grid;place-items:center;aspect-ratio:1}.review-square.light{background:var(--light)}.review-square.dark{background:var(--dark)}.review-square{position:relative}.review-square img{width:77%;height:77%;object-fit:contain;pointer-events:none;user-select:none}
 html:not(.lichess-piece-set) .review-square img{transform:scale(1.573)}
-html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px} .review-quality-wrap{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:var(--text);vertical-align:middle}.review-quality-icon{width:38px;height:38px;min-width:38px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;line-height:1;box-shadow:0 2px 1px #0003}.review-quality-icon svg{width:76%;height:76%;display:block;overflow:visible}.review-quality-name{font-weight:800}.quality-brilliant .review-quality-icon{background:#25b99f}.quality-blunder .review-quality-icon{background:#f0392f}.quality-book .review-quality-icon{background:#d2aa85}.quality-forced .review-quality-icon{background:#94aa8b}.quality-miss .review-quality-icon{background:#f07168}.quality-missed-win .review-quality-icon{background:#d9ae12}.quality-inaccuracy .review-quality-icon{background:#f0c52b}.quality-mistake .review-quality-icon{background:#f6a354}.quality-good .review-quality-icon{background:#789568}.quality-excellent .review-quality-icon{background:#80b747}.quality-best .review-quality-icon{background:#80b747}.quality-great .review-quality-icon{background:#78a0bf}.quality-brilliant .review-quality-name{color:#25b99f}.quality-blunder .review-quality-name{color:#f0392f}.quality-book .review-quality-name{color:#c49a72}.quality-forced .review-quality-name{color:#91a98a}.quality-miss .review-quality-name{color:#ef7168}.quality-missed-win .review-quality-name{color:#d8ae13}.quality-inaccuracy .review-quality-name{color:#d4a900}.quality-mistake .review-quality-name{color:#e99543}.quality-good .review-quality-name{color:#789568}.quality-excellent .review-quality-name,.quality-best .review-quality-name{color:#80b747}.quality-great .review-quality-name{color:#78a0bf}.review-square .review-square-quality{position:absolute;right:2px;top:2px;width:30%;height:30%;min-width:15px;min-height:15px;border-radius:50%;display:grid;place-items:center;color:#fff;z-index:2;box-shadow:0 1px 2px #0006}.review-square-quality svg{width:78%;height:78%;}.review-square-quality.quality-brilliant{background:#25b99f}.review-square-quality.quality-blunder{background:#f0392f}.review-square-quality.quality-book{background:#d2aa85}.review-square-quality.quality-forced{background:#94aa8b}.review-square-quality.quality-miss{background:#f07168}.review-square-quality.quality-missed-win{background:#d9ae12}.review-square-quality.quality-inaccuracy{background:#f0c52b}.review-square-quality.quality-mistake{background:#f6a354}.review-square-quality.quality-good{background:#789568}.review-square-quality.quality-excellent,.review-square-quality.quality-best{background:#80b747}.review-square-quality.quality-great{background:#78a0bf}@media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
+html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px} .review-quality-wrap{display:inline-flex;align-items:center;gap:9px;font-weight:800;color:var(--text);vertical-align:middle}.review-quality-icon{width:38px;height:38px;min-width:38px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;line-height:1;box-shadow:0 2px 1px #0003}.review-quality-icon svg{width:76%;height:76%;display:block;overflow:visible}.review-quality-name{font-weight:800}.quality-brilliant .review-quality-icon{background:#25b99f}.quality-blunder .review-quality-icon{background:#f0392f}.quality-book .review-quality-icon{background:#d2aa85}.quality-forced .review-quality-icon{background:#94aa8b}.quality-miss .review-quality-icon{background:#f07168}.quality-missed-win .review-quality-icon{background:#d9ae12}.quality-inaccuracy .review-quality-icon{background:#f0c52b}.quality-mistake .review-quality-icon{background:#f6a354}.quality-good .review-quality-icon{background:#789568}.quality-excellent .review-quality-icon{background:#80b747}.quality-best .review-quality-icon{background:#80b747}.quality-great .review-quality-icon{background:#78a0bf}.quality-brilliant .review-quality-name{color:#25b99f}.quality-blunder .review-quality-name{color:#f0392f}.quality-book .review-quality-name{color:#c49a72}.quality-forced .review-quality-name{color:#91a98a}.quality-miss .review-quality-name{color:#ef7168}.quality-missed-win .review-quality-name{color:#d8ae13}.quality-inaccuracy .review-quality-name{color:#d4a900}.quality-mistake .review-quality-name{color:#e99543}.quality-good .review-quality-name{color:#789568}.quality-excellent .review-quality-name,.quality-best .review-quality-name{color:#80b747}.quality-great .review-quality-name{color:#78a0bf}.review-square .review-square-quality{position:absolute;right:2px;top:2px;width:30%;height:30%;min-width:15px;min-height:15px;border-radius:50%;display:grid;place-items:center;color:#fff;z-index:2;box-shadow:0 1px 2px #0006}.review-square-quality svg{width:78%;height:78%;}.review-square-quality.quality-brilliant{background:#25b99f}.review-square-quality.quality-blunder{background:#f0392f}.review-square-quality.quality-book{background:#d2aa85}.review-square-quality.quality-forced{background:#94aa8b}.review-square-quality.quality-miss{background:#f07168}.review-square-quality.quality-missed-win{background:#d9ae12}.review-square-quality.quality-inaccuracy{background:#f0c52b}.review-square-quality.quality-mistake{background:#f6a354}.review-square-quality.quality-good{background:#789568}.review-square-quality.quality-excellent,.review-square-quality.quality-best{background:#80b747}.review-square-quality.quality-great{background:#78a0bf}
+/* Bot selection */
+.bot-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;align-items:stretch}
+.bot-list{display:grid;gap:12px;align-content:start}
+.bot-card{display:flex;align-items:center;gap:16px;width:100%;min-height:112px;padding:16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text)}
+.bot-card.selected{border:2px solid var(--accent);background:var(--panel2)}
+.bot-card-copy{display:grid;gap:5px;flex:1}.bot-card-copy strong{font-size:19px}.bot-card-copy small{font-size:12px;color:var(--muted);font-weight:450}
+.bot-card-arrow{font-size:28px;color:var(--muted)}
+.computer-art{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 64px}
+.computer-screen{width:48px;height:37px;border:4px solid #777;border-radius:7px;background:linear-gradient(135deg,#f5d76e,#c99c25);position:relative}
+.computer-screen:after{content:"";position:absolute;left:8px;right:8px;top:10px;height:4px;background:#584a21;border-radius:4px;box-shadow:0 8px 0 #584a21}
+.computer-base{width:58px;height:7px;border-radius:5px;background:#777;margin-top:3px}
+.blob-art{width:64px;height:58px;flex:0 0 64px;display:inline-block;position:relative;border-radius:48% 52% 45% 55% / 58% 48% 52% 42%;background:#9cdd8b;box-shadow:inset -6px -7px 0 #70b966,0 3px 0 #4b8f48;transform:rotate(-5deg)}
+.blob-art:before{content:"";position:absolute;width:18px;height:13px;left:3px;top:5px;background:#9cdd8b;border-radius:80% 20% 60% 30%;transform:rotate(-28deg)}
+.blob-eye{position:absolute;width:7px;height:10px;top:21px;background:#243522;border-radius:50%;z-index:2}
+.blob-eye.left{left:20px}.blob-eye.right{right:18px}
+.blob-mouth{position:absolute;width:12px;height:6px;left:27px;top:35px;border-bottom:2px solid #243522;border-radius:50%}
+.bot-detail{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:285px}
+.bot-detail-kicker{font-size:10px;letter-spacing:1.5px;font-weight:900;color:var(--accent-text);margin-bottom:8px}
+.bot-detail h2{font-size:26px;margin:0 0 8px}.bot-detail p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 22px}
+.bot-elo-line{display:flex;justify-content:space-between;align-items:center;margin:8px 0;color:var(--muted);font-size:12px}.bot-elo-line strong{font-size:20px;color:var(--text)}
+#botElo{width:100%;accent-color:#e5b400}
+.bot-side-picker{margin-top:22px}.bot-side-picker>label{display:block;margin-bottom:8px;font-weight:700}
+.bot-play-button{width:100%;margin-top:20px;padding:13px;font-size:16px}
+.fixed-rating{font-size:32px;font-weight:900;color:var(--text);margin-top:8px}.fixed-rating span{font-size:12px;color:var(--muted);letter-spacing:1px}
+.blob-detail-art{height:95px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.big-blob{transform:scale(1.25) rotate(-5deg)}
+.player-strip .avatar{display:none}
+@media(max-width:760px){.bot-layout{grid-template-columns:1fr}.bot-detail{min-height:0}.bot-card{min-height:92px}}
+
+@media(max-width:760px){.history-layout{grid-template-columns:1fr}.history-list{max-height:240px}}
 </style>
 <style>
 #chessonAdmin{width:min(700px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 16px 64px #0006}
@@ -267,11 +297,11 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 <aside class="left-sidebar">
  <div class="sidebar-logo">Chess<span>On</span></div>
  <nav class="sidebar-nav">
-  <button id="navPlay" class="active">♟ &nbsp; Play</button>
-  <button id="navThemes" class="">▦ &nbsp; Themes</button>
-  <button id="navHistory" class="">◷ &nbsp; History</button>
-  <button id="navNextMove" class="">➜ &nbsp; Next Move</button>
-  <button id="navSpecialInstructions" class="">✦ &nbsp; Advanced</button>
+  <button id="navPlay" class="active">Play</button>
+  <button id="navThemes" class="">Themes</button>
+  <button id="navHistory" class="">History</button>
+  <button id="navNextMove" class="">Next Move</button>
+  <button id="navSpecialInstructions" class="">Advanced</button>
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
@@ -280,7 +310,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
   <button class="choice-card" id="onlineChoice" aria-controls="onlineLobby" aria-expanded="true"><strong>Online</strong><span>Invite a friend or find a random opponent.</span></button>
-  <button class="choice-card" id="aiChoice"><strong>Play vs AI</strong><span>Start a game against the ChessOn AI.</span></button>
+  <button class="choice-card" id="aiChoice"><strong>Play Bots</strong><span>Choose a bot and pick how strong you want it to be.</span></button>
  </div>
  <div class="setup" id="onlineLobby">
   <label><input type="checkbox" id="allowSuggestions"> Allow Next Move suggestions for both players in your invite room</label>
@@ -297,6 +327,49 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   </form>
   <button id="cancelOnline" type="button" hidden="">Cancel</button>
   <p class="small" id="onlineLobbyStatus" role="status"></p>
+ </div>
+</section>
+<section class="page" id="botsPage">
+ <h1 class="hub-title">Play Bots</h1>
+ <p class="hub-sub">Choose who you want to challenge.</p>
+ <div class="bot-layout">
+  <div class="bot-list" aria-label="Chess bots">
+   <button type="button" class="bot-card selected" id="computerBotCard">
+    <div class="bot-card-art computer-art"><span class="computer-screen"></span><span class="computer-base"></span></div>
+    <span class="bot-card-copy"><strong>Computer</strong><small>Set any rating from 1 to 3200 Elo</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+   <button type="button" class="bot-card" id="blobBotCard">
+    <span class="blob-art" aria-hidden="true"><span class="blob-eye left"></span><span class="blob-eye right"></span><span class="blob-mouth"></span></span>
+    <span class="bot-card-copy"><strong>Tim</strong><small>A silly little blob · 700 Elo</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+  </div>
+  <aside class="bot-detail" id="botDetail">
+   <div id="computerBotDetails">
+    <div class="bot-detail-kicker">CHESSON BOT</div>
+    <h2>Computer</h2>
+    <p>Choose any strength you like. The computer will adjust its play to your selected Elo.</p>
+    <label for="botElo">Bot rating</label>
+    <div class="bot-elo-line"><strong id="botEloValue">1500 Elo</strong><span>1–3200</span></div>
+    <input id="botElo" type="range" min="1" max="3200" step="1" value="1500">
+   </div>
+   <div id="blobBotDetails" hidden="">
+    <div class="blob-detail-art"><span class="blob-art big-blob"><span class="blob-eye left"></span><span class="blob-eye right"></span><span class="blob-mouth"></span></span></div>
+    <div class="bot-detail-kicker">CHESSON BOT</div>
+    <h2>Tim</h2>
+    <p>Tim is a tiny, goofy blob who tries his best. He gets distracted, makes questionable decisions, and is rated at exactly 700 Elo.</p>
+    <div class="fixed-rating">700 <span>ELO</span></div>
+   </div>
+   <div class="bot-side-picker">
+    <label>Play as</label>
+    <div class="colors">
+     <button type="button" data-color="w" class="active">White</button>
+     <button type="button" data-color="b">Black</button>
+    </div>
+   </div>
+   <button type="button" class="primary bot-play-button" id="botPlayBtn">Play</button>
+  </aside>
  </div>
 </section>
 <section class="page" id="themesPage">
@@ -484,12 +557,12 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 <main id="gamePage" class="game-hidden">
 <section class="board-column">
  <div class="game-top">
-  <span id="gameModeLabel">PLAY AGAINST AI</span>
+  <span id="gameModeLabel">PLAY BOTS</span>
   <span id="turnLabel">White to move</span>
  </div>
  <div class="player-strip">
-  <div class="avatar" id="topAvatar">♟</div>
-  <div><div class="player-name" id="topName">AI</div><div class="collection-row"><span>Captured</span><span class="collection-icons" id="topCaptured"></span><strong class="material-edge" id="topEdge"></strong></div></div>
+  <div class="avatar" id="topAvatar"></div>
+  <div><div class="player-name" id="topName">Computer</div><div class="collection-row"><span>Captured</span><span class="collection-icons" id="topCaptured"></span><strong class="material-edge" id="topEdge"></strong></div></div>
   <div class="player-sub" id="topRating">ELO 1500</div><div class="clock ai-only" id="topClock">10:00</div>
  </div>
  <div class="board-wrap">
@@ -500,7 +573,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <div class="board" id="board" aria-label="Chessboard"><button type="button" class="square light" data-row="0" data-col="0"><img class="piece-image" alt="Black Rook" draggable="false" src="./bR.svg"><span class="coord rank">8</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="1"><img class="piece-image" alt="Black Horse" draggable="false" src="./bN.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="2"><img class="piece-image" alt="Black Bishop" draggable="false" src="./bB.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="3"><img class="piece-image" alt="Black Queen" draggable="false" src="./bQ.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="4"><img class="piece-image" alt="Black King" draggable="false" src="./bK.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="5"><img class="piece-image" alt="Black Bishop" draggable="false" src="./bB.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="0" data-col="6"><img class="piece-image" alt="Black Horse" draggable="false" src="./bN.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="0" data-col="7"><img class="piece-image" alt="Black Rook" draggable="false" src="./bR.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="0"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank">7</span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="1"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="2"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="3"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="4"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="5"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="1" data-col="6"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="1" data-col="7"><img class="piece-image" alt="Black Pawn" draggable="false" src="./bP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">6</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="2" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="2" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">5</span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="3" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="3" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">4</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="4" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="4" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="0"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank">3</span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="1"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="2"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="3"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="4"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="5"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="5" data-col="6"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="5" data-col="7"><img class="piece-image" alt="" draggable="false" hidden=""><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="0"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank">2</span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="1"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="2"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="3"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="4"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="5"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square light" data-row="6" data-col="6"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="6" data-col="7"><img class="piece-image" alt="White Pawn" draggable="false" src="./wP.svg"><span class="coord rank"></span><span class="coord file"></span></button><button type="button" class="square dark" data-row="7" data-col="0"><img class="piece-image" alt="White Rook" draggable="false" src="./wR.svg"><span class="coord rank">1</span><span class="coord file">a</span></button><button type="button" class="square light" data-row="7" data-col="1"><img class="piece-image" alt="White Horse" draggable="false" src="./wN.svg"><span class="coord rank"></span><span class="coord file">b</span></button><button type="button" class="square dark" data-row="7" data-col="2"><img class="piece-image" alt="White Bishop" draggable="false" src="./wB.svg"><span class="coord rank"></span><span class="coord file">c</span></button><button type="button" class="square light" data-row="7" data-col="3"><img class="piece-image" alt="White Queen" draggable="false" src="./wQ.svg"><span class="coord rank"></span><span class="coord file">d</span></button><button type="button" class="square dark" data-row="7" data-col="4"><img class="piece-image" alt="White King" draggable="false" src="./wK.svg"><span class="coord rank"></span><span class="coord file">e</span></button><button type="button" class="square light" data-row="7" data-col="5"><img class="piece-image" alt="White Bishop" draggable="false" src="./wB.svg"><span class="coord rank"></span><span class="coord file">f</span></button><button type="button" class="square dark" data-row="7" data-col="6"><img class="piece-image" alt="White Horse" draggable="false" src="./wN.svg"><span class="coord rank"></span><span class="coord file">g</span></button><button type="button" class="square light" data-row="7" data-col="7"><img class="piece-image" alt="White Rook" draggable="false" src="./wR.svg"><span class="coord rank"></span><span class="coord file">h</span></button><svg id="arrowLayer" class="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg><div class="game-overlay" id="startOverlay"><div class="game-overlay-card"><strong id="startCountdown">3</strong><span>GET READY</span></div></div><div class="clock-start-overlay" id="clockStartOverlay"><strong id="clockStartText">GO!</strong></div></div>
  </div>
  <div class="player-strip">
-  <div class="avatar" id="bottomAvatar">♙</div>
+  <div class="avatar" id="bottomAvatar"></div>
   <div><div class="player-name" id="bottomName">You</div><div class="collection-row"><span>Captured</span><span class="collection-icons" id="bottomCaptured"></span><strong class="material-edge" id="bottomEdge"></strong></div></div>
   <div class="player-sub" id="bottomRating">White</div><div class="clock ai-only" id="bottomClock">10:00</div>
  </div>
@@ -513,14 +586,14 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 
 <aside class="side">
  <div class="panel-content">
-  <h2 class="section-title" id="gameTitle">Play vs AI</h2>
+  <h2 class="section-title" id="gameTitle">Play Bots</h2>
   <div class="setup ai-only">
    <label>Choose your side</label>
    <div class="colors">
     <button data-color="w" class="active">White</button>
     <button data-color="b">Black</button>
    </div>
-   <label for="elo">AI strength</label>
+   <label for="elo">Bot strength</label>
    <div class="range-row">
     <span>1</span>
     <span class="elo-number" id="eloValue">1500 ELO</span>
@@ -529,7 +602,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
-  <div class="status" id="status" role="status">AI ready.</div>
+  <div class="status" id="status" role="status">Engine startup failed: Failed to construct 'Worker': Script at 'file:///C:/Users/KChu1/Downloads/engine/stockfish-19-lite-single.js' cannot be accessed from origin 'null'.</div>
   <div id="onlineControls" hidden="">
    <div id="inviteControls" hidden="">
     <label for="inviteLink">Invite link · <span id="activeRoomCode"></span></label>
@@ -552,7 +625,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <div class="opening-panel"><span>OPENING PLAYED</span><strong id="openingName">Starting position</strong></div>
   <label>Move history</label>
   <div class="moves" id="moves"><div class="small">No moves yet.</div></div>
-  <div class="small ai-only">The AI thinks for about 3 seconds before each reply. Beginner AI levels deliberately make more mistakes. Hold Shift and drag, or right-click and drag, to draw arrows. Shift+click or right-click a piece to clear arrows touching it.</div>
+  <div class="small ai-only">The bot thinks for about 3 seconds before each reply. Beginner levels deliberately make more mistakes. Hold Shift and drag, or right-click and drag, to draw arrows. Shift+click or right-click a piece to clear arrows touching it.</div>
  </div>
 </aside>
 </main>
@@ -707,6 +780,9 @@ let humanColor="w";
 let orientation="w";
 let chosenColor="w";
 let elo=1500;
+let selectedBot="computer";
+let botName="Computer";
+let startWhenEngineReady=false;
 let premoveEnabled=false;
 let queuedPremoves=[];
 
@@ -893,8 +969,8 @@ function displayOnlineControls(session) {
  $("onlineAnalysisToggle").setAttribute("aria-expanded", "false");
  $("onlineAnalysis").hidden = true;
  $("navNextMove").hidden = inGame && !session.analysisAllowed;
- $("gameModeLabel").textContent = inGame ? "PLAY ONLINE" : "PLAY AGAINST AI";
- $("gameTitle").textContent = inGame ? (session.kind === "private" ? "Invite room" : "Random match") : "Play vs AI";
+ $("gameModeLabel").textContent = inGame ? "PLAY ONLINE" : "PLAY BOTS";
+ $("gameTitle").textContent = inGame ? (session.kind === "private" ? "Invite room" : "Random match") : botName;
  $("playAgainBtn").textContent = inGame ? "Review board" : "Play again";
  $("goBackBtn").textContent = inGame ? "Leave game" : "Go back";
  if (session?.kind === "private") {
@@ -1477,9 +1553,9 @@ function updateLabels(){
   renderCapturedMaterial();
   return;
  }
- $("topName").textContent=humanColor==="w"?"AI":"You";$("bottomName").textContent=humanColor==="w"?"You":"AI";
+ $("topName").textContent=humanColor==="w"?botName:"You";$("bottomName").textContent=humanColor==="w"?"You":botName;
  $("topRating").textContent=humanColor==="w"?"ELO "+elo:"Black";$("bottomRating").textContent=humanColor==="w"?"White":"ELO "+elo;
- $("topAvatar").textContent=humanColor==="w"?"♟":"♙";$("bottomAvatar").textContent=humanColor==="w"?"♙":"♟";
+ $("topAvatar").textContent="";$("bottomAvatar").textContent="";
  renderCapturedMaterial();renderClocks();
 }
 function renderCapturedMaterial(){
@@ -1588,7 +1664,7 @@ function saveCompletedGame(){
  for(const san of sans){if(!replay.move(san))return;fens.push(replay.fen());}
  const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
  const result=online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw";
- const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending",analysisVersion:3};
+ const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs Bot",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending",analysisVersion:5};
  records.unshift(record);writeGameHistory(records);renderHistoryList();
  analyzeSavedGame(id);
 }
@@ -1597,7 +1673,7 @@ function renderHistoryList(){const list=$("historyList"),records=readGameHistory
 function openReview(id){
  const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
  if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
- if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==3)&&reviewRecord.fens)analyzeSavedGame(id);
+ if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==5)&&reviewRecord.fens)analyzeSavedGame(id);
  renderHistoryList();renderReview();
 }
 const REVIEW_QUALITY={
@@ -1634,7 +1710,7 @@ function renderReview(){
  if(!reviewPly){info.textContent="Starting position";}else{
   const san=reviewRecord.sans[reviewPly-1],quality=lastQuality,move=document.createElement("strong");move.textContent=san;info.append(move,document.createTextNode(" · "));
   if(REVIEW_QUALITY[quality]){const meta=REVIEW_QUALITY[quality],wrap=document.createElement("span"),symbol=document.createElement("span"),name=document.createElement("span");wrap.className="review-quality-wrap quality-"+meta.cls;symbol.className="review-quality-icon";symbol.innerHTML=qualitySvg(quality);name.className="review-quality-name";name.textContent=quality;wrap.append(symbol,name);info.append(wrap);}
-  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?"Stockfish analyzing…":reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
+  else{const pending=document.createElement("span");pending.textContent=reviewRecord.analysisStatus==="analyzing"?`Stockfish analyzing… ${reviewRecord.quality?.length||0}/${reviewRecord.sans.length} moves done`:reviewRecord.analysisStatus==="unavailable"?(reviewRecord.analysisError||"Analysis unavailable."):"Analysis pending…";info.append(pending);}
  }
 }
 function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min(reviewRecord.sans.length,reviewPly+delta));renderReview();}
@@ -1644,7 +1720,7 @@ function stepReview(delta){if(!reviewRecord)return;reviewPly=Math.max(0,Math.min
 // Both candidate positions have the opponent to move, so their UCI scores are
 // directly comparable after converting them to the mover's perspective.
 let reviewWorker=null,reviewWorkerReady=false,reviewQueue=[],reviewCurrent=null,reviewPhase="",reviewScore=null,reviewBestMove=null;
-const REVIEW_ANALYSIS_VERSION=4;
+const REVIEW_ANALYSIS_VERSION=5;
 function ensureReviewWorker(){
  if(reviewWorker)return;
  try{
@@ -1690,6 +1766,12 @@ function reviewScoreCp(line){
  if(mate){const n=Number(mate[1]);return n>0?10000-Math.min(9999,Math.abs(n))*10:-10000+Math.min(9999,Math.abs(n))*10;}
  return null;
 }
+function saveReviewProgress(){
+ if(!reviewCurrent)return;
+ const records=readGameHistory(),r=records.find(x=>x.id===reviewCurrent.id);
+ if(r){r.quality=reviewCurrent.quality.slice();r.analysisStatus="analyzing";r.analysisVersion=REVIEW_ANALYSIS_VERSION;writeGameHistory(records)}
+ if(reviewRecord?.id===reviewCurrent.id){reviewRecord=readGameHistory().find(x=>x.id===reviewCurrent.id)||reviewRecord;renderReview()}
+}
 function onReviewEngineLine(line){
  if(line==="uciok"){reviewWorker.postMessage("isready");return}
  if(line==="readyok"){reviewWorkerReady=true;startNextReviewAnalysis();return}
@@ -1705,7 +1787,7 @@ function onReviewEngineLine(line){
   const beforeFen=reviewCurrent.fens[reviewCurrent.index];
   reviewCurrent.engineBest=best;
   reviewCurrent.bestFen=reviewUciToFen(beforeFen,best);
-  if(!reviewCurrent.bestFen){reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();return}
+  if(!reviewCurrent.bestFen){reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;saveReviewProgress();if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();return}
   reviewNextPosition("best");return;
  }
  if(reviewPhase==="best"){
@@ -1715,12 +1797,18 @@ function onReviewEngineLine(line){
  // Stockfish reports score from the side-to-move perspective. Both the best
  // continuation and played continuation now have the opponent to move.
  const playedScore=reviewScore;
- // Never turn a missing engine score into zero: that creates fake move grades.
- const bestScore=reviewCurrent.bestScore;
- const quality=bestScore===null||bestScore===undefined||playedScore===null
-  ? "Unclassified"
-  : classifyReviewedMove(reviewCurrent,reviewCurrent.index,Math.max(0,-bestScore+playedScore));
- reviewCurrent.quality.push(quality);reviewCurrent.index++;
+ // Never invent a zero evaluation when Stockfish failed to report a score.
+ // That used to create huge artificial losses and label ordinary moves inaccurate.
+ if(reviewCurrent.bestScore===null||playedScore===null){
+  reviewCurrent.quality.push("Unclassified");reviewCurrent.index++;saveReviewProgress();
+  if(reviewCurrent.index<reviewCurrent.sans.length)reviewNextPosition("before");else finishReviewAnalysis();
+  return;
+ }
+ const bestForMover=-reviewCurrent.bestScore;
+ const playedForMover=-playedScore;
+ const loss=Math.max(0,bestForMover-playedForMover);
+ const quality=classifyReviewedMove(reviewCurrent,reviewCurrent.index,loss);
+ reviewCurrent.quality.push(quality);reviewCurrent.index++;saveReviewProgress();
  if(reviewCurrent.index<reviewCurrent.sans.length){reviewNextPosition("before");return}
  finishReviewAnalysis();
  }
@@ -1732,47 +1820,34 @@ const LOCAL_OPENING_BOOK=[
  "d4 d5 c4 e6 Nc3 Nf6","d4 d5 c4 c6 Nf3 Nf6","d4 Nf6 c4 g6 Nc3 Bg7","d4 Nf6 c4 e6 Nf3 b6",
  "d4 d5 Bf4","d4 Nf6 Nf3 e6 Bf4","c4 e5 Nc3 Nf6","c4 c5 Nc3 Nc6","Nf3 d5 g3","e4 e5 f4 exf4 Nf3 g5"
 ].map(x=>x.split(" "));
-function isLocalBookMove(job,index){
- const played=job.sans.slice(0,index+1);
- return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));
-}
-function isOpeningDevelopmentMove(job,index,move){
- // During the opening, developing a minor piece is normally sound even when
- // Stockfish slightly prefers a different square. Do not punish routine
- // development with the same thresholds used for tactical mistakes.
- if(index>=12)return false;
- const piece=move.piece,fromRank=move.from[1],toRank=move.to[1];
- if(piece!=='n'&&piece!=='b')return false;
- const homeRank=move.color==='w'?'1':'8';
- return fromRank===homeRank&&toRank!==homeRank;
-}
+function isLocalBookMove(job,index){const played=job.sans.slice(0,index+1);return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));}
 function classifyReviewedMove(job,index,lossCp){
- const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();
- const m=g.move(san);if(!m)return "Unclassified";
+ const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Unclassified";
  if(isLocalBookMove(job,index))return "Book";
  if(legalBefore.length===1)return "Forced";
  if(!Number.isFinite(lossCp))return "Unclassified";
+ // Use wider bands than raw engine centipawn loss. Separate depth-18 searches
+ // can differ noticeably, and Chess.com-style labels should not punish every
+ // non-first-choice move.
  const loss=Math.max(0,lossCp);
- const developing=isOpeningDevelopmentMove(job,index,m);
- // Opening development gets a wider tolerance: a sensible knight/bishop
- // development move is not an inaccuracy just because another square scores
- // a little better. Serious tactical damage can still be penalized.
- if(developing){
-  if(loss<=35)return "Best";
-  if(loss<=90)return "Excellent";
-  if(loss<=220)return "Good";
-  if(loss<=350)return "Inaccuracy";
-  if(loss<=500)return "Mistake";
-  return "Blunder";
+ let grade;
+ if(loss<=15)grade="Best";
+ else if(loss<=35)grade="Excellent";
+ else if(loss<=75)grade="Good";
+ else if(loss<=150)grade="Inaccuracy";
+ else if(loss<=300)grade="Mistake";
+ else grade="Blunder";
+
+ // In the opening, a quiet knight/bishop move developing from its home rank
+ // is normally a sound practical move. Do not call ordinary development an
+ // inaccuracy solely because the engine prefers a different developing square.
+ if(index<10&&m.captured==null&&!m.flags.includes("c")&&
+    (m.piece==="n"||m.piece==="b")&&
+    ((m.color==="w"&&m.from[1]==="1"&&m.to[1]!=="1")||
+     (m.color==="b"&&m.from[1]==="8"&&m.to[1]!=="8"))&&loss<=220){
+  if(grade==="Inaccuracy"||grade==="Mistake"||grade==="Blunder")grade="Good";
  }
- // More forgiving general thresholds reduce false positives caused by
- // engine search instability while keeping genuinely large errors visible.
- if(loss<=15)return "Best";
- if(loss<=35)return "Excellent";
- if(loss<=80)return "Good";
- if(loss<=160)return "Inaccuracy";
- if(loss<=300)return "Mistake";
- return "Blunder";
+ return grade;
 }
 function finishReviewAnalysis(){
  const job=reviewCurrent;reviewCurrent=null;
@@ -1850,12 +1925,13 @@ function showPage(page){
  }
  activePage=page;
  $("playHub").classList.toggle("visible",page==="hub");
+ $("botsPage").classList.toggle("visible",page==="bots");
  $("themesPage").classList.toggle("visible",page==="themes");
  $("nextMovePage").classList.toggle("visible",page==="next");
  $("specialInstructionsPage").classList.toggle("visible",page==="specialInstructions");
  $("historyPage").classList.toggle("visible",page==="history");
  $("gamePage").classList.toggle("game-hidden",page!=="game");
- $("navPlay").classList.toggle("active",page==="hub"||page==="game");
+ $("navPlay").classList.toggle("active",page==="hub"||page==="bots"||page==="game");
  $("navThemes").classList.toggle("active",page==="themes");
  $("navHistory").classList.toggle("active",page==="history");
  $("navNextMove").classList.toggle("active",page==="next");
@@ -2143,7 +2219,7 @@ function initEngine(){
    engineReady=false;
    engine.terminate();
    engine=null;
-   if (!online?.code) setStatus("Could not load AI. Check your engine folder and reload.");
+   if (!online?.code) setStatus("Could not load "+botName+". Check your engine folder and reload.");
   };
 
   engine.postMessage("uci");
@@ -2169,14 +2245,14 @@ function configureStrength(){
 }
 
 function beginBotSearch(){
- if(!engineReady||!engine){setStatus("AI is still loading.");return;}
+ if(!engineReady||!engine){setStatus(botName+" is still loading.");return;}
  engineBusy=true;
  engineCandidates=[];
  botReplyDueAt=Date.now()+3000;
  configureStrength();
  engine.postMessage("position fen "+game.fen());
  engine.postMessage("go movetime 3000");
- setStatus("AI is thinking…");
+ setStatus(botName+" is thinking…");
 }
 
 function blunderChanceForElo(){
@@ -2221,7 +2297,8 @@ function onEngineMessage(line){
  if(line==="readyok"){
   engineReady=true;
   if (online?.code) return;
-  setStatus("AI ready.");
+  if(startWhenEngineReady){startWhenEngineReady=false;startGame();return;}
+  setStatus(botName+" ready.");
 
   if(gameStarted&&game.turn()!==humanColor&&!game.isGameOver()){engineMove();}
   return;
@@ -2279,7 +2356,7 @@ function playEngineMove(code){
  if(!move)return;
 
  makeMove(move);
- setStatus("AI played "+move.san+".");
+ setStatus(botName+" played "+move.san+".");
 }
 
 function updateEval(score){
@@ -2312,7 +2389,7 @@ function applyNewGame(){
 }
 async function startGame(){
  if(gameStarted||gameStarting)return;
- if(!engineReady){setStatus("AI is still loading. Please wait a moment.");return;}
+ if(!engineReady){setStatus(botName+" is still loading. Please wait a moment.");return;}
 
  // Apply the side selection at the moment the user starts the game.
  // The chess starting position always has White to move. If the player
@@ -2344,6 +2421,7 @@ async function startGame(){
 
 $("elo").addEventListener("input",event=>{
  elo=Number(event.target.value);
+ if(selectedBot==="computer"){$("botElo").value=elo;$("botEloValue").textContent=elo+" Elo";}
  $("eloValue").textContent=elo+" ELO";
  $("topRating").textContent="ELO "+elo;
 });
@@ -2352,7 +2430,7 @@ document.querySelectorAll("[data-color]").forEach(button=>{
  button.addEventListener("click",()=>{
   chosenColor=button.dataset.color==="b"?"b":"w";
   document.querySelectorAll("[data-color]").forEach(item=>{
-   item.classList.toggle("active",item===button);
+   item.classList.toggle("active",item.dataset.color===chosenColor);
   });
  });
 });
@@ -2460,13 +2538,44 @@ $("copyInviteBtn").onclick=async ()=>{
   field.select();
  }
 };
-$("aiChoice").onclick=()=>{
- if (online) leaveOnline();
+function selectBot(which){
+ selectedBot=which;
+ const isBlob=which==="blob";
+ botName=isBlob?"Tim":"Computer";
+ $("computerBotCard").classList.toggle("selected",!isBlob);
+ $("blobBotCard").classList.toggle("selected",isBlob);
+ $("computerBotDetails").hidden=isBlob;
+ $("blobBotDetails").hidden=!isBlob;
+ if(isBlob){elo=700;$("elo").value=700;$("eloValue").textContent="700 ELO";}
+ else {elo=Number($("botElo").value);$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
+ $("elo").disabled=isBlob;
+}
+$("computerBotCard").onclick=()=>selectBot("computer");
+$("blobBotCard").onclick=()=>selectBot("blob");
+$("botElo").addEventListener("input",event=>{
+ elo=Number(event.target.value);
+ $("botEloValue").textContent=elo+" Elo";
+ $("elo").value=elo;
+ $("eloValue").textContent=elo+" ELO";
+});
+$("botPlayBtn").onclick=()=>{
+ if(online)leaveOnline();
+ if(selectedBot==="blob")elo=700;
+ else elo=Number($("botElo").value);
+ $("elo").value=elo;$("eloValue").textContent=elo+" ELO";
  showPage("game");
  applyNewGame();
- if (!engineReady) setStatus("Loading Stockfish…");
- if (!engine) initEngine();
+ if(!engine)initEngine();
+ if(engineReady)startGame();
+ else {startWhenEngineReady=true;setStatus("Loading Stockfish…");}
 };
+$("aiChoice").onclick=()=>{
+ if(online)leaveOnline();
+ selectBot("computer");
+ showPage("bots");
+ if(!engine)initEngine();
+};
+selectBot("computer");
 window.addEventListener("hashchange", joinFromInvite);
 function finishVisibleAnimations(){
  finishBoardAnimation($("board"));
