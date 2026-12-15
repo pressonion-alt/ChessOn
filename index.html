@@ -1588,7 +1588,7 @@ function saveCompletedGame(){
  for(const san of sans){if(!replay.move(san))return;fens.push(replay.fen());}
  const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
  const result=online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw";
- const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending",analysisVersion:2};
+ const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs AI",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending",analysisVersion:3};
  records.unshift(record);writeGameHistory(records);renderHistoryList();
  analyzeSavedGame(id);
 }
@@ -1597,7 +1597,7 @@ function renderHistoryList(){const list=$("historyList"),records=readGameHistory
 function openReview(id){
  const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
  if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
- if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==2)&&reviewRecord.fens)analyzeSavedGame(id);
+ if(reviewRecord&&((reviewRecord.analysisStatus!=="complete"&&reviewRecord.analysisStatus!=="analyzing")||reviewRecord.quality?.length!==reviewRecord.sans.length||reviewRecord.analysisVersion!==3)&&reviewRecord.fens)analyzeSavedGame(id);
  renderHistoryList();renderReview();
 }
 const REVIEW_QUALITY={
@@ -1669,7 +1669,7 @@ function reviewNextPosition(phase){
  const idx=reviewCurrent.index;
  const fen=phase==="before"?reviewCurrent.fens[idx]:reviewCurrent.fens[idx+1];
  reviewWorker.postMessage("position fen "+fen);
- reviewWorker.postMessage("go depth 13");
+ reviewWorker.postMessage("go depth 16");
 }
 function onReviewEngineLine(line){
  if(line==="uciok"){reviewWorker.postMessage("isready");return}
@@ -1678,7 +1678,7 @@ function onReviewEngineLine(line){
  if(line.startsWith("info ")){
   const depth=+(line.match(/\bdepth (\d+)/)||[])[1]||0;
   const cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/);
-  if(depth>=10){reviewScore=cp?Number(cp[1])/100:mate?(Number(mate[1])>0?99:-99):reviewScore}
+  if(depth>=12){reviewScore=cp?Number(cp[1]):mate?(Number(mate[1])>0?10000-Number(mate[1]):-(10000+Number(mate[1]))):reviewScore}
   return;
  }
  if(line.startsWith("bestmove ")){
@@ -1692,7 +1692,6 @@ function onReviewEngineLine(line){
   finishReviewAnalysis();
  }
 }
-function expectedScore(cp){return 1/(1+Math.pow(10,-Math.max(-12,Math.min(12,cp))/4));}
 const LOCAL_OPENING_BOOK=[
  "e4 e5 Nf3 Nc6 Bb5","e4 e5 Nf3 Nc6 Bc4","e4 e5 Nf3 Nc6 d4","e4 e5 Nf3 Nc6 Nc3 Nf6",
  "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3","e4 c5 Nf3 Nc6 d4 cxd4 Nxd4",
@@ -1703,30 +1702,35 @@ const LOCAL_OPENING_BOOK=[
 ].map(x=>x.split(" "));
 function isLocalBookMove(job,index){const played=job.sans.slice(0,index+1);return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));}
 function classifyReviewedMove(job,index,bestCp,playedCp,opponentBestMove){
- const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Mistake";
+ const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();
+ const m=g.move(san);if(!m)return "Mistake";
  if(isLocalBookMove(job,index))return "Book";
- const legal=legalBefore.length;
- if(legal===1)return "Forced";
- const loss=Math.max(0,expectedScore(bestCp)-expectedScore(playedCp));
- // Brilliant is deliberately rare: the opponent's best reply must take the
- // moved piece, and the sacrifice must still leave a clearly winning eval.
- const bestReply=opponentBestMove||"",takesMovedSquare=bestReply.length>=4&&bestReply.slice(2,4)===m.to;
+ if(legalBefore.length===1)return "Forced";
+ // Stockfish scores are centipawns from the side-to-move's perspective.
+ // The post-move search is from the opponent's perspective, so it is
+ // negated before comparing it with the pre-move score.
+ const loss=Math.max(0,bestCp-playedCp);
  const pieceValue={p:1,n:3,b:3,r:5,q:9,k:99};
+ const reply=opponentBestMove||"";
+ const takesMovedSquare=reply.length>=4&&reply.slice(2,4)===m.to;
  const sacrificed=(pieceValue[m.piece]||0)>=3&&takesMovedSquare;
- if(sacrificed&&playedCp>=1.5&&loss<0.04)return "Brilliant";
- if(bestCp>=1.5&&playedCp<0.5)return "Missed Win";
- if(bestCp>=1.5&&playedCp>=0.5&&loss>=0.05)return "Miss";
- if(loss<0.005)return "Best";
- if(loss<0.02)return "Excellent";
- if(loss<0.05)return "Good";
- if(loss<0.10)return "Inaccuracy";
- if(loss<0.20)return "Mistake";
+ // Require a genuinely sound sacrifice, not merely a move that allows a capture.
+ if(sacrificed&&playedCp>=150&&loss<=20)return "Brilliant";
+ if(bestCp>=200&&playedCp<50)return "Missed Win";
+ if(bestCp>=200&&playedCp>=50&&loss>=80)return "Miss";
+ // Practical centipawn-loss bands. A small positional concession should
+ // not be escalated into a Mistake just because it is an unusual opening move.
+ if(loss<=10)return "Best";
+ if(loss<=25)return "Excellent";
+ if(loss<=50)return "Good";
+ if(loss<=100)return "Inaccuracy";
+ if(loss<=200)return "Mistake";
  return "Blunder";
 }
 function finishReviewAnalysis(){
  const job=reviewCurrent;reviewCurrent=null;
  const records=readGameHistory(),r=records.find(x=>x.id===job.id);
- if(r){r.quality=job.quality;r.analysisStatus="complete";r.analysisVersion=2;writeGameHistory(records)}
+ if(r){r.quality=job.quality;r.analysisStatus="complete";r.analysisVersion=3;writeGameHistory(records)}
  if(reviewRecord?.id===job.id){reviewRecord=readGameHistory().find(x=>x.id===job.id)||null;renderReview()}
  renderHistoryList();startNextReviewAnalysis();
 }
