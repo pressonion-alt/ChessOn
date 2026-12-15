@@ -87,6 +87,10 @@ main{max-width:1320px;margin:24px auto;padding:0 20px;display:grid;grid-template
 .square.check{background:#e56b5d}
 .square.premove-queued{background:#e35b5b!important;box-shadow:inset 0 0 0 3px #a91f1f;z-index:3}
 .square.premove-queued .piece-image{filter:drop-shadow(0 0 2px #7d1111)}
+.square.chaos-flash{animation:chatgpt-chaos-flash .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes chatgpt-chaos-flash{0%{box-shadow:inset 0 0 0 0 #10a37f00;filter:brightness(1)}22%{box-shadow:inset 0 0 0 7px #10a37f;filter:brightness(1.65)}60%{box-shadow:inset 0 0 0 3px #d7a9ff;filter:brightness(1.25)}100%{box-shadow:inset 0 0 0 0 #10a37f00;filter:brightness(1)}}
+.board.chatgpt-chaos-pulse{animation:chatgpt-board-pulse .48s ease}
+@keyframes chatgpt-board-pulse{0%{transform:scale(1)}35%{transform:scale(1.012) rotate(-.35deg)}70%{transform:scale(.995) rotate(.25deg)}100%{transform:scale(1)}}
 .piece-image{display:block;width:77%;height:77%;object-fit:contain;pointer-events:none;user-select:none;z-index:3;transform:scale(1.43);transition:none}
 .piece-image[hidden]{display:none}
 .square.selected .piece-image{transform:translateY(-13%) scale(1.43);filter:none;z-index:8}
@@ -161,7 +165,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .promo-box button{font-size:34px;padding:10px}
 footer{max-width:1320px;margin:0 auto;padding:0 20px 24px;color:var(--muted);font-size:11px}
 .left-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;background:var(--sidebar);border-right:1px solid var(--line);padding:22px 14px;z-index:50;display:flex;flex-direction:column;gap:12px}
-.sidebar-logo{font-size:27px;font-weight:900;letter-spacing:-1.5px;color:var(--text);padding:4px 12px 24px}.sidebar-logo span{color:#d4a400}
+.sidebar-logo{font-size:27px;font-weight:900;letter-spacing:-1.5px;color:var(--text);padding:4px 12px 24px}.sidebar-logo>span:last-child{color:#d4a400}.sidebar-logo .chess-rgb{display:inline-block;background:linear-gradient(100deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#d500f9,#ff1744);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:chess-rgb-flow 4s linear infinite;filter:drop-shadow(0 0 5px #00d9ff88)}@keyframes chess-rgb-flow{to{background-position:300% 0}}
 .sidebar-nav{display:grid;gap:8px}
 .sidebar-nav button{text-align:left;background:transparent;color:var(--sidebar-text);padding:13px 14px;border-radius:8px}
 .sidebar-nav button.active{background:var(--sidebar-active);outline:0;color:var(--sidebar-active-text)}
@@ -251,7 +255,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 .bot-card.selected{border:2px solid var(--accent);background:var(--panel2)}
 .bot-card-copy{display:grid;gap:5px;flex:1}.bot-card-copy strong{font-size:19px}.bot-card-copy small{font-size:12px;color:var(--muted);font-weight:450}
 .bot-card-arrow{font-size:28px;color:var(--muted)}
-.chatgpt-avatar-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#10a37f;overflow:hidden}.chatgpt-avatar-mark img{width:100%;height:100%;object-fit:contain}.chatgpt-art{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;border-radius:14px;background:#10a37f;overflow:hidden}.chatgpt-art img{width:100%;height:100%;object-fit:contain}.big-chatgpt{width:104px;height:104px;flex:0 0 104px;border-radius:22px}
+.chatgpt-avatar-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#10a37f;overflow:hidden}.chatgpt-avatar-mark img{width:100%;height:100%;object-fit:contain}.player-strip .avatar.bot-avatar .computer-art{width:42px;height:42px;flex:0 0 42px;transform:scale(.62)}.player-strip .avatar.chatgpt-thinking .chatgpt-avatar-mark{animation:chatgpt-thinking 1.05s ease-in-out infinite}@keyframes chatgpt-thinking{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #10a37f)}50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #10a37f)}}.chatgpt-art{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;border-radius:14px;background:#10a37f;overflow:hidden}.chatgpt-art img{width:100%;height:100%;object-fit:contain}.big-chatgpt{width:104px;height:104px;flex:0 0 104px;border-radius:22px}
 .computer-art{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 64px}
 .computer-screen{width:48px;height:37px;border:4px solid #777;border-radius:7px;background:linear-gradient(135deg,#f5d76e,#c99c25);position:relative}
 .computer-screen:after{content:"";position:absolute;left:8px;right:8px;top:10px;height:4px;background:#584a21;border-radius:4px;box-shadow:0 8px 0 #584a21}
@@ -293,7 +297,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 </head>
 <body>
 <aside class="left-sidebar">
- <div class="sidebar-logo">Chess<span>On</span></div>
+ <div class="sidebar-logo"><span class="chess-rgb">Chess</span><span>On</span></div>
  <nav class="sidebar-nav">
   <button id="navPlay" class="active">Play</button>
   <button id="navThemes" class="">Themes</button>
@@ -334,22 +338,22 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <div class="bot-list" aria-label="Chess bots">
    <button type="button" class="bot-card" id="chatgptBotCard">
     <span class="chatgpt-art" aria-hidden="true"><img src="./chatgpt.png" alt="ChatGPT"></span>
-    <span class="bot-card-copy"><strong>ChatGPT</strong><small>1 Elo · Absolute chaos</small></span>
+    <span class="bot-card-copy"><strong>ChatGPT</strong><small>1200 Elo · Brilliant chess with unpredictable chaos</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card" id="tempoBotCard">
     <img class="blob-art" src="./tempo.png" alt="Tempo">
-    <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo</small></span>
+    <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo · Fast, reckless attacker</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card" id="bobBotCard">
     <img class="blob-art" src="./bob.png" alt="Bob">
-    <span class="bot-card-copy"><strong>Bob</strong><small>700 Elo</small></span>
+    <span class="bot-card-copy"><strong>Bob</strong><small>700 Elo · Calm, human-like all-rounder</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card" id="duolingoBotCard">
     <img class="blob-art" src="./duolingo.png" alt="Duolingo">
-    <span class="bot-card-copy"><strong>Duolingo</strong><small>1000 Elo</small></span>
+    <span class="bot-card-copy"><strong>Duolingo</strong><small>1000 Elo · Attacks while keeping its guard up</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
    <button type="button" class="bot-card selected" id="computerBotCard">
@@ -370,23 +374,23 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <div id="bobBotDetails" hidden="">
     <div class="blob-detail-art"><img class="blob-art big-blob" src="./bob.png" alt="Bob"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div><h2>Bob</h2>
-    <p>Bob is rated at exactly 700 Elo.</p><div class="fixed-rating">700 <span>ELO</span></div>
+    <p>Bob plays like a regular human. He develops naturally, takes sensible opportunities, makes occasional human mistakes, and does not rely on gimmicks or a special attacking style.</p><div class="fixed-rating">700 <span>ELO</span></div>
    </div>
    <div id="duolingoBotDetails" hidden="">
     <div class="blob-detail-art"><img class="blob-art big-blob" src="./duolingo.png" alt="Duolingo"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div><h2>Duolingo</h2>
-    <p>Duolingo is rated at exactly 1000 Elo.</p><div class="fixed-rating">1000 <span>ELO</span></div>
+    <p>Duolingo constantly balances attack and defense. It looks for threats, protects important pieces, challenges your king, and tries to keep its own position safe at the same time.</p><div class="fixed-rating">1000 <span>ELO</span></div>
    </div>
    <div id="tempoBotDetails" hidden="">
     <div class="blob-detail-art"><img class="blob-art big-blob" src="./tempo.png" alt="Tempo"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div><h2>Tempo</h2>
-    <p>Tempo is rated at exactly 300 Elo.</p><div class="fixed-rating">300 <span>ELO</span></div>
+    <p>Tempo plays quickly and aggressively. It loves active moves, checks, captures, and direct attacks, sometimes charging forward before fully considering the danger. Its mistakes and tactical strength still stay around 300 Elo.</p><div class="fixed-rating">300 <span>ELO</span></div>
    </div>
    <div id="chatgptBotDetails" hidden="">
     <div class="blob-detail-art"><span class="chatgpt-art big-chatgpt"><img src="./chatgpt.png" alt="ChatGPT"></span></div>
     <div class="bot-detail-kicker">CHESSON CHAOS BOT</div><h2>ChatGPT</h2>
-    <p>Rated at 1 Elo. ChatGPT ignores chess rules: it can move pawns backwards, capture its own pieces, promote early, spawn random pieces, and occasionally create surprise checks. Good luck.</p>
-    <div class="fixed-rating">1 <span>ELO</span></div>
+    <p>Rated at 1200 Elo. ChatGPT calculates strong chess moves, then bends the rules of reality: backwards pawns, instant promotions, self-sacrifices, duplicated and teleported pieces, summoned queens, and surprise checks. Expect clever play mixed with completely ridiculous chaos.</p>
+    <div class="fixed-rating">1200 <span>ELO</span></div>
    </div>
    <div class="bot-side-picker">
     <label>Play as</label>
@@ -475,7 +479,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   </section>
  </section>
 
-<section class="page" id="historyPage"><h1 class="hub-title">Game History</h1><p class="hub-sub">Completed games saved on this device.</p><div class="history-layout"><div><h2 class="section-title">Recent games</h2><div class="history-list" id="historyList"><p class="hub-sub">No completed games yet.</p></div></div><section class="review-panel"><h2 id="reviewTitle">Choose a game</h2><p class="hub-sub" id="reviewSummary">Select a game to review.</p><div class="review-board" id="reviewBoard"></div><div class="review-controls"><button id="reviewPrev" type="button">←</button><span id="reviewMoveLabel">Move 0 / 0</span><button id="reviewNext" type="button">→</button></div><div id="reviewMoveInfo" class="hub-sub" style="text-align:center">Choose a game to begin.</div></section></div></section>
+<section class="page" id="historyPage"><h1 class="hub-title">Game History</h1><p class="hub-sub">Completed games saved on this device.</p><div class="history-layout"><div><h2 class="section-title">Recent games</h2><div class="history-list" id="historyList"><p class="hub-sub">No completed games yet. Finish a game and it will appear here.</p></div></div><section class="review-panel"><h2 id="reviewTitle">Choose a game</h2><p class="hub-sub" id="reviewSummary">Select a game to review.</p><div class="review-board" id="reviewBoard"></div><div class="review-controls"><button id="reviewPrev" type="button">←</button><span id="reviewMoveLabel">Move 0 / 0</span><button id="reviewNext" type="button">→</button></div><div id="reviewMoveInfo" class="hub-sub" style="text-align:center">Choose a game to begin.</div></section></div></section>
 <section class="page" id="specialInstructionsPage">
  <h1 class="hub-title">Advanced</h1>
  <p class="hub-sub">Choose a guide to learn more about ChessOn.</p>
@@ -588,7 +592,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <span id="turnLabel">White to move</span>
  </div>
  <div class="player-strip">
-  <div class="avatar" id="topAvatar"></div>
+  <div class="avatar bot-avatar" id="topAvatar"><span class="computer-art"><span class="computer-screen"></span><span class="computer-base"></span></span></div>
   <div><div class="player-name" id="topName">Computer</div><div class="collection-row"><span>Captured</span><span class="collection-icons" id="topCaptured"></span><strong class="material-edge" id="topEdge"></strong></div></div>
   <div class="player-sub" id="topRating">ELO 1500</div><div class="clock ai-only" id="topClock">10:00</div>
  </div>
@@ -798,6 +802,10 @@ let activePieceSet="chesson";
 let PIECE_IMAGES={...PIECE_SETS.chesson};
 
 let game=new Chess();
+let positionSnapshots=[game.fen()];
+let moveSnapshots=[];
+let completedGameSaved=false;
+let chatgptChaosSquares=[];
 let engine=null;
 let engineReady=false;
 let engineBusy=false;
@@ -975,6 +983,7 @@ function enterOnlineGame(session, reply) {
  nextPromotion = null;
  session.code = reply.code;
  session.kind = reply.kind;
+ positionSnapshots=[game.fen()];moveSnapshots=[];completedGameSaved=false;
  session.analysisAllowed = reply.kind === "private" && reply.analysisAllowed === true;
  session.request = { type: "resume", code: reply.code, token: session.request.token };
  try { sessionStorage.setItem(seatKey(reply.code), session.request.token); } catch {}
@@ -1021,6 +1030,8 @@ function receiveOnlineState(session, reply) {
  for (const code of reply.moves.slice(session.moveCount)) {
   const move = game.move({ from: code.slice(0, 2), to: code.slice(2, 4), promotion: code[4] });
   lastMove = { from: move.from, to: move.to };
+  moveSnapshots.push({from:move.from,to:move.to,color:move.color,san:move.san,captured:move.captured||null});
+  positionSnapshots.push(game.fen());
   latestMove = move;
  }
  session.moveCount = reply.moves.length;
@@ -1509,6 +1520,7 @@ function renderBoard(){
    if(lastMove&&(lastMove.from===square||lastMove.to===square)){
     element.classList.add("last");
    }
+   if(chatgptChaosSquares.includes(square))element.classList.add("chaos-flash");
 
    if(legalTargets.includes(square)){
     element.classList.add("legal");
@@ -1563,7 +1575,7 @@ function findKing(color){
 function renderAll(){
  renderBoard();
  renderMoves();
- $("undoBtn").disabled=game.history().length===0;
+ $("undoBtn").disabled=moveSnapshots.length===0;
 }
 
 function updateLabels(){
@@ -1581,23 +1593,30 @@ function updateLabels(){
   renderCapturedMaterial();
   return;
  }
- $("topName").textContent=humanColor==="w"?botName:"You";$("bottomName").textContent=humanColor==="w"?"You":botName;
- $("topRating").textContent=humanColor==="w"?"ELO "+elo:"Black";$("bottomRating").textContent=humanColor==="w"?"White":"ELO "+elo;
- const botSlot=humanColor==="w"?"top":"bottom";
+ // In bot games the bot is always shown above the board, even when the
+ // player chooses Black and the board itself is flipped.
+ $("topName").textContent=botName;$("bottomName").textContent="You";
+ $("topRating").textContent="ELO "+elo;$("bottomRating").textContent=sideName(humanColor);
  for(const slot of ["top","bottom"]){
-  const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";
+  const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";avatar.innerHTML="";
  }
  const botAssets={bob:{file:"bob.png",name:"Bob"},duolingo:{file:"duolingo.png",name:"Duolingo"},tempo:{file:"tempo.png",name:"Tempo"}};
- if(selectedBot==="chatgpt"){const avatar=$(botSlot+"Avatar");avatar.classList.add("bot-avatar");avatar.innerHTML="<span class=\"chatgpt-avatar-mark\"><img src=\"./chatgpt.png\" alt=\"ChatGPT\"></span>";}
- if(botAssets[selectedBot]){
-  const avatar=$(botSlot+"Avatar"),bot=botAssets[selectedBot];avatar.classList.add("bot-avatar");
-  avatar.innerHTML='<img src="./'+bot.file+'" alt="'+bot.name+'">';
+ const botAvatar=$("topAvatar");
+ if(selectedBot==="chatgpt"){
+  botAvatar.classList.add("bot-avatar");
+  botAvatar.innerHTML='<span class="chatgpt-avatar-mark"><img src="./chatgpt.png" alt="ChatGPT"></span>';
+ }else if(botAssets[selectedBot]){
+  const bot=botAssets[selectedBot];botAvatar.classList.add("bot-avatar");
+  botAvatar.innerHTML='<img src="./'+bot.file+'" alt="'+bot.name+'">';
+ }else{
+  botAvatar.classList.add("bot-avatar");
+  botAvatar.innerHTML='<span class="computer-art"><span class="computer-screen"></span><span class="computer-base"></span></span>';
  }
  renderCapturedMaterial();renderClocks();
 }
 function renderCapturedMaterial(){
- const history=game.history({verbose:true});const captured={w:[],b:[]};
- for(const move of history){if(move.captured)captured[move.color].push(move.captured);}
+ const captured={w:[],b:[]};
+ for(const move of moveSnapshots){if(move.captured)captured[move.color].push(move.captured);}
  const points={p:1,n:3,b:3,r:5,q:8,k:0};
  const score={w:captured.w.reduce((sum,t)=>sum+points[t],0),b:captured.b.reduce((sum,t)=>sum+points[t],0)};
  const bottomColor=online?.code?orientation:humanColor,topColor=bottomColor==="w"?"b":"w";
@@ -1610,7 +1629,7 @@ function renderCapturedMaterial(){
 }
 
 function renderMoves(){
- const history=game.history({verbose:true});
+ const history=moveSnapshots;
  let output="";
 
  for(let i=0;i<history.length;i+=2){
@@ -1619,8 +1638,8 @@ function renderMoves(){
 
   output+=`<div class="move-row">
    <span class="move-no">${Math.floor(i/2)+1}.</span>
-   <span class="move ${i===history.length-1?"current":""}">${white.san}</span>
-   <span class="move ${i+1===history.length-1?"current":""}">${black?black.san:""}</span>
+   <span class="move ${i===history.length-1?"current":""}">${white?.san||""}</span>
+   <span class="move ${i+1===history.length-1?"current":""}">${black?.san||""}</span>
   </div>`;
  }
 
@@ -1676,21 +1695,29 @@ function showPromotion(from,to){
 }
 
 function applyChatGPTChaos(botColor){
- const files="abcdefgh",all=[];
- for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))all.push(sq);}
- const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
- const events=[];
- // Backwards pawn shuffle; if it reaches the far edge it promotes instantly.
- if(Math.random()<0.72){
-  const pawns=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.color===botColor&&p.type==="p")pawns.push(sq);}
-  if(pawns.length){const from=pick(pawns),rank=Number(from[1]),to=from[0]+(botColor==="w"?Math.min(8,rank+1):Math.max(1,rank-1));const target=game.get(to);if(target&&target.color===botColor)game.remove(to);game.remove(from);game.put({type:(to[1]==="8"&&botColor==="w")||(to[1]==="1"&&botColor==="b")?"q":"p",color:botColor},to);events.push("moved a pawn backwards");}
+ const files="abcdefgh",events=[];chatgptChaosSquares=[];
+ const allSquares=()=>{const a=[];for(let rank=1;rank<=8;rank++)for(const file of files)a.push(file+rank);return a;};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const pieces=color=>allSquares().filter(s=>{const p=game.get(s);return p&&p.color===color&&p.type!=="k";});
+ const empty=()=>allSquares().filter(s=>!game.get(s));
+ const mark=(...squares)=>chatgptChaosSquares.push(...squares.filter(Boolean));
+ const botPawns=()=>allSquares().filter(s=>{const p=game.get(s);return p&&p.color===botColor&&p.type==="p";});
+ // A move from the engine is still a strong chess move. Then the board is
+ // deliberately bent by several chaotic effects without ever deleting a king.
+ if(Math.random()<.82){
+  const pawns=botPawns();if(pawns.length){const from=pick(pawns),rank=Number(from[1]),to=from[0]+(botColor==="w"?Math.min(8,rank+1):Math.max(1,rank-1));
+   if(from!==to){const target=game.get(to);if(!target||target.type!=="k"){if(target)game.remove(to);game.remove(from);const promotes=(botColor==="w"&&to[1]==="8")||(botColor==="b"&&to[1]==="1");game.put({type:promotes?"q":"p",color:botColor},to);mark(from,to);events.push(promotes?"promoted a pawn backwards into a queen":"sent a pawn backwards");}}}
  }
- // Sometimes eat one of its own non-king pieces.
- if(Math.random()<0.48){const friends=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.color===botColor&&p.type!=="k")friends.push(sq);}if(friends.length){game.remove(pick(friends));events.push("ate one of its own pieces");}}
- // Spawn a completely new piece on a random empty square.
- if(Math.random()<0.68){const squares=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))squares.push(sq);}if(squares.length){game.put({type:pick(["p","n","b","r","q"]),color:botColor},pick(squares));events.push("spawned a piece");}}
- // Rarely add a piece that gives the human king an immediate surprise check.
- if(Math.random()<0.28){const humanKing=(()=>{for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.type==="k"&&p.color!==botColor)return sq;}return null;})();if(humanKing){for(let tries=0;tries<50;tries++){const squares=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))squares.push(sq);}if(!squares.length)break;const sq=pick(squares);game.put({type:pick(["q","r","b","n"]),color:botColor},sq);if(game.isCheck()){events.push("created a surprise check");break;}game.remove(sq);}}}
+ if(Math.random()<.42){const friends=pieces(botColor);if(friends.length){const victim=pick(friends);game.remove(victim);mark(victim);events.push("sacrificed one of its own pieces");}}
+ if(Math.random()<.78){const squares=empty();if(squares.length){const sq=pick(squares),type=pick(["p","n","b","r","q"]),safeType=(type==="p"&&(sq[1]==="1"||sq[1]==="8"))?"n":type;game.put({type:safeType,color:botColor},sq);mark(sq);events.push("summoned a "+({p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen"}[safeType]));}}
+ // Sometimes duplicate a powerful piece, or teleport one of its pieces.
+ if(Math.random()<.48){const source=pieces(botColor).filter(s=>["n","b","r","q"].includes(game.get(s)?.type));const squares=empty();if(source.length&&squares.length){const from=pick(source),to=pick(squares),piece=game.get(from);game.put({type:piece.type,color:botColor},to);mark(from,to);events.push("duplicated a "+({n:"knight",b:"bishop",r:"rook",q:"queen"}[piece.type]));}}
+ if(Math.random()<.24){const source=pieces(botColor),squares=empty();if(source.length&&squares.length){const from=pick(source),piece=game.get(from),destinations=piece?.type==="p"?squares.filter(s=>s[1]!=="1"&&s[1]!=="8"):squares;if(destinations.length){const to=pick(destinations),moved=game.remove(from);if(moved)game.put(moved,to);mark(from,to);events.push("teleported a piece across the board");}}}
+ // The occasional absurd promotion happens anywhere, not only on the last rank.
+ if(Math.random()<.32){const pawns=botPawns();if(pawns.length){const sq=pick(pawns);game.remove(sq);game.put({type:pick(["q","q","r","n"]),color:botColor},sq);mark(sq);events.push("promoted a pawn instantly");}}
+ // Spawn a surprise checking piece if a safe empty square can deliver check.
+ if(Math.random()<.35){for(let tries=0;tries<80;tries++){const squares=empty();if(!squares.length)break;const sq=pick(squares);game.put({type:pick(["q","r","b","n"]),color:botColor},sq);if(game.isCheck()){mark(sq);events.push("spawned a surprise checking piece");break;}game.remove(sq);}}
+ chatgptChaosSquares=[...new Set(chatgptChaosSquares)];
  return events;
 }
 
@@ -1703,31 +1730,57 @@ function makeMove(move,animate=true){
   return;
  }
  const made=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});if(!made)return;
+ if(selectedBot==="chatgpt"&&made.color!==humanColor)$("topAvatar").classList.remove("chatgpt-thinking");
  const chaosEvents=selectedBot==="chatgpt"&&made.color!==humanColor?applyChatGPTChaos(made.color):[];
- lastMove={from:made.from,to:made.to};updateOpening();clearSelection();clearArrows();renderAll();if(animate)animateBoardMove(made.from,made.to,made);
+ // Manual chaos changes the board outside chess.js's legal move stack. Rebase
+ // the current FEN after such an event and keep the full move/FEN history here.
+ if(chaosEvents.length)game.load(game.fen(),{skipValidation:true});
+ lastMove={from:made.from,to:made.to};
+ moveSnapshots.push({from:made.from,to:made.to,color:made.color,san:made.san,captured:made.captured||null});
+ positionSnapshots.push(game.fen());
+ updateOpening();clearSelection();clearArrows();renderAll();
+ if(animate)animateBoardMove(made.from,made.to,made);
+ if(chaosEvents.length){
+  $("board").classList.remove("chatgpt-chaos-pulse");void $("board").offsetWidth;$("board").classList.add("chatgpt-chaos-pulse");
+  setTimeout(()=>{$("board").classList.remove("chatgpt-chaos-pulse");chatgptChaosSquares=[];renderBoard();},780);
+ }
  if(game.isGameOver()){clearQueuedPremove();clockRunning=false;showGameOver();return;}
  if(game.turn()===humanColor)tryQueuedPremove();else engineMove();
  if(chaosEvents.length)setStatus("ChatGPT chaos: "+chaosEvents.join(", ")+"!");
 }
 
 const HISTORY_KEY="chesson-game-history-v1";let reviewRecord=null,reviewPly=0;
-function readGameHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{return []}}
+function readGameHistory(){try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(data)?data.filter(r=>r&&r.id&&Array.isArray(r.sans)):[]}catch{return []}}
 function writeGameHistory(records){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(records.slice(0,250)))}catch(e){console.warn("Could not save ChessOn history",e)}}
-function saveCompletedGame(){
- const sans=game.history();if(!sans.length)return;
+function saveCompletedGame(forcedResult=null){
+ if(completedGameSaved)return;
+ const sans=moveSnapshots.map(m=>m.san);if(!sans.length)return;
  const records=readGameHistory();
- // Store every exact position so review analysis can compare the played move
- // with Stockfish's best continuation without relying on SAN-only guesses.
- const replay=new Chess(),fens=[replay.fen()];
- for(const san of sans){if(!replay.move(san))return;fens.push(replay.fen());}
+ let fens=positionSnapshots.slice();
+ // Older/normal games can be reconstructed from SAN. Chaos games use the
+ // exact saved FEN after each move because their board can contain mutations.
+ if(fens.length!==sans.length+1){
+  const replay=new Chess();fens=[replay.fen()];
+  for(const san of sans){const moved=replay.move(san);if(!moved){fens=[];break;}fens.push(replay.fen());}
+ }
+ if(fens.length!==sans.length+1)return;
  const id=Date.now()+"-"+Math.random().toString(36).slice(2,8);
- const result=online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw";
- const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs Bot",result,sans,fen:game.fen(),pgn:game.pgn(),fens,quality:[],analysisStatus:"pending",analysisVersion:5};
- records.unshift(record);writeGameHistory(records);renderHistoryList();
+ const result=forcedResult||(online?.resigned?(online.resigned===humanColor?"loss":"win"):game.isCheckmate()?(game.turn()===humanColor?"loss":"win"):"draw");
+ const record={id,date:new Date().toISOString(),mode:online?.code?"Multiplayer":"Vs "+botName,result,sans,fen:game.fen(),pgn:sans.join(" "),fens,moveSnapshots:moveSnapshots.slice(),playerColor:humanColor,orientation:humanColor,botId:selectedBot,botName,botElo:elo,quality:[],analysisStatus:"pending",analysisVersion:7};
+ records.unshift(record);writeGameHistory(records);completedGameSaved=true;renderHistoryList();
  analyzeSavedGame(id);
 }
 
-function renderHistoryList(){const list=$("historyList"),records=readGameHistory();list.innerHTML="";if(!records.length){list.innerHTML='<p class="hub-sub">No completed games yet.</p>';return;}records.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="history-item"+(reviewRecord?.id===r.id?" active":"");const d=new Date(r.date);const left=document.createElement("span"),right=document.createElement("strong"),small=document.createElement("small");left.textContent=r.mode;small.textContent=d.toLocaleDateString()+" · "+r.sans.length+" moves";left.append(small);right.textContent=r.result==="win"?"Won":r.result==="loss"?"Lost":"Draw";right.style.color=r.result==="win"?"#25a56a":r.result==="loss"?"#e05252":"#c49b32";b.append(left,right);b.onclick=()=>openReview(r.id);list.append(b)});}
+function renderHistoryList(){
+ const list=$("historyList"),records=readGameHistory();list.innerHTML="";
+ if(!records.length){list.innerHTML='<p class="hub-sub">No completed games yet. Finish a game and it will appear here.</p>';return;}
+ records.forEach(r=>{const b=document.createElement("button");b.type="button";b.className="history-item"+(reviewRecord?.id===r.id?" active":"");
+  const d=new Date(r.date),left=document.createElement("span"),right=document.createElement("strong"),small=document.createElement("small");
+  left.textContent=r.mode||"Chess game";small.textContent=d.toLocaleDateString()+" · "+(r.sans?.length||0)+" moves"+(r.playerColor?" · Played "+(r.playerColor==="b"?"Black":"White"):"");left.append(small);
+  right.textContent=r.result==="win"?"Won":r.result==="loss"?"Lost":"Draw";right.style.color=r.result==="win"?"#25a56a":r.result==="loss"?"#e05252":"#c49b32";b.append(left,right);b.onclick=()=>openReview(r.id);list.append(b);
+ });
+}
+
 function openReview(id){
  const records=readGameHistory();reviewRecord=records.find(x=>x.id===id)||null;reviewPly=0;
  if(reviewRecord&&!reviewRecord.fens){const replay=new Chess(),fens=[replay.fen()];let valid=true;for(const san of reviewRecord.sans||[]){if(!replay.move(san)){valid=false;break}fens.push(replay.fen())}if(valid){reviewRecord.fens=fens;reviewRecord.quality=[];reviewRecord.analysisStatus="pending";writeGameHistory(records)}else{reviewRecord.analysisStatus="unavailable";reviewRecord.analysisError="This saved game could not be replayed."}}
@@ -1753,14 +1806,20 @@ function renderReview(){
  if(!reviewRecord)return;
  $("reviewTitle").textContent=reviewRecord.mode+" · "+(reviewRecord.result==="win"?"Won":reviewRecord.result==="loss"?"Lost":"Draw");
  $("reviewSummary").textContent=new Date(reviewRecord.date).toLocaleString()+" · "+reviewRecord.sans.length+" plies";
- const replay=new Chess();for(let i=0;i<reviewPly;i++)replay.move(reviewRecord.sans[i]);
+ const savedFen=reviewRecord.fens?.[reviewPly];
+ const replay=savedFen?new Chess(savedFen,{skipValidation:true}):new Chess();
+ if(!savedFen)for(let i=0;i<reviewPly;i++)replay.move(reviewRecord.sans[i]);
  const board=$("reviewBoard");board.innerHTML="";const matrix=replay.board();
- let lastMove=null;if(reviewPly){const history=replay.history({verbose:true});lastMove=history[history.length-1]||null;}
+ const flipped=reviewRecord.playerColor==="b"||reviewRecord.orientation==="b";
+ let lastMove=reviewRecord.moveSnapshots?.[reviewPly-1]||null;
+ if(!lastMove&&reviewPly){const legacy=new Chess();for(let i=0;i<reviewPly;i++)legacy.move(reviewRecord.sans[i]);const hist=legacy.history({verbose:true});lastMove=hist[hist.length-1]||null;}
  const lastQuality=reviewPly?reviewRecord.quality?.[reviewPly-1]:null;
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-  const sq=document.createElement("div");sq.className="review-square "+((r+c)%2===0?"light":"dark");
-  const piece=matrix[r][c];if(piece){const img=document.createElement("img");img.className="review-piece-image";img.src=PIECE_IMAGES[piece.color+piece.type];img.alt=piece.color+piece.type;sq.append(img)}
-  if(lastMove&&lastMove.to==="abcdefgh"[c]+(8-r)&&REVIEW_QUALITY[lastQuality]){const mark=document.createElement("span");mark.className="review-square-quality quality-"+REVIEW_QUALITY[lastQuality].cls;mark.innerHTML=qualitySvg(lastQuality);mark.title=lastQuality;sq.append(mark)}
+  const sourceRow=flipped?7-r:r,sourceCol=flipped?7-c:c;
+  const file="abcdefgh"[sourceCol],rank=flipped?r+1:8-r,square=file+rank;
+  const sq=document.createElement("div");sq.className="review-square "+((sourceCol+(rank-1))%2===1?"light":"dark");
+  const piece=matrix[sourceRow][sourceCol];if(piece){const img=document.createElement("img");img.className="review-piece-image";img.src=PIECE_IMAGES[piece.color+piece.type];img.alt=piece.color+piece.type;sq.append(img)}
+  if(lastMove&&lastMove.to===square&&REVIEW_QUALITY[lastQuality]){const mark=document.createElement("span");mark.className="review-square-quality quality-"+REVIEW_QUALITY[lastQuality].cls;mark.innerHTML=qualitySvg(lastQuality);mark.title=lastQuality;sq.append(mark)}
   board.append(sq);
  }
  $("reviewMoveLabel").textContent="Move "+reviewPly+" / "+reviewRecord.sans.length;
@@ -1810,7 +1869,7 @@ function reviewNextPosition(phase){
 }
 function reviewUciToFen(fen,uci){
  if(!uci||uci==="(none)"||uci.length<4)return null;
- const g=new Chess(fen),from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4];
+ const g=new Chess(fen,{skipValidation:true}),from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4];
  const move=g.moves({verbose:true}).find(m=>m.from===from&&m.to===to&&(!promotion||m.promotion===promotion));
  if(!move)return null;
  g.move(move);return g.fen();
@@ -1838,7 +1897,7 @@ function onReviewEngineLine(line){
  }
  if(!line.startsWith("bestmove "))return;
  const best=line.split(/\s+/)[1],idx=reviewCurrent.index,fen=reviewCurrent.fens[idx];
- const position=new Chess(fen),legalBefore=position.moves(),played=position.move(reviewCurrent.sans[idx]);
+ const position=new Chess(fen,{skipValidation:true}),legalBefore=position.moves(),played=position.move(reviewCurrent.sans[idx]);
  if(!played){reviewCurrent.quality.push("Unclassified");}
  else if(isLocalBookMove(reviewCurrent,idx)){reviewCurrent.quality.push("Book");}
  else if(legalBefore.length===1){reviewCurrent.quality.push("Forced");}
@@ -1863,7 +1922,7 @@ const LOCAL_OPENING_BOOK=[
 ].map(x=>x.split(" "));
 function isLocalBookMove(job,index){const played=job.sans.slice(0,index+1);return LOCAL_OPENING_BOOK.some(line=>played.length<=line.length&&played.every((san,i)=>san===line[i]));}
 function classifyReviewedMove(job,index,lossCp){
- const fen=job.fens[index],g=new Chess(fen),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Unclassified";
+ const fen=job.fens[index],g=new Chess(fen,{skipValidation:true}),san=job.sans[index],legalBefore=g.moves();const m=g.move(san);if(!m)return "Unclassified";
  if(isLocalBookMove(job,index))return "Book";
  if(legalBefore.length===1)return "Forced";
  if(!Number.isFinite(lossCp))return "Unclassified";
@@ -1978,6 +2037,7 @@ function showPage(page){
  $("navNextMove").classList.toggle("active",page==="next");
  $("navSpecialInstructions").classList.toggle("active",page==="specialInstructions");
  if(page==="next")analyzeNextPosition();
+ if(page==="history"){renderHistoryList();if(reviewRecord){const latest=readGameHistory().find(r=>r.id===reviewRecord.id);if(latest)reviewRecord=latest;}}
  if (page === "game" && online?.code) {
   updateOnlineStatus(online);
   if (changed) analyzeOnlinePosition();
@@ -2235,10 +2295,10 @@ function clockTick(){
  const now=Date.now();if(!clockLastTick)clockLastTick=now;
  const elapsed=Math.floor((now-clockLastTick)/1000);if(elapsed<1)return;
  clockLastTick+=elapsed*1000;const side=game.turn();clockSeconds[side]=Math.max(0,clockSeconds[side]-elapsed);renderClocks();
- if(clockSeconds[side]===0){clockRunning=false;gameStarted=false;$("endTitle").textContent="Time out";$("endMessage").textContent=sideName(side)+" ran out of time.";$("endOverlay").classList.add("visible");}
+ if(clockSeconds[side]===0){clockRunning=false;gameStarted=false;saveCompletedGame(side===humanColor?"loss":"win");$("endTitle").textContent="Time out";$("endMessage").textContent=sideName(side)+" ran out of time.";$("endOverlay").classList.add("visible");}
 }
 function openingLabel(){
- const sans=game.history();const seq=sans.slice(0,8).join(" ");
+ const sans=moveSnapshots.map(m=>m.san);const seq=sans.slice(0,8).join(" ");
  if(!sans.length)return "Starting position";
  const patterns=[
   [/^e4 e5 Nf3 Nc6 Bb5/,"Ruy Lopez"],[/^e4 e5 Nf3 Nc6 Bc4/,"Italian Game"],[/^e4 e5 Nf3 Nc6 d4/,"Scotch Game"],
@@ -2287,12 +2347,14 @@ function configureStrength(){
 
 function beginBotSearch(){
  if(!engineReady||!engine){setStatus(botName+" is still loading.");return;}
+ if(selectedBot==="chatgpt")$("topAvatar").classList.add("chatgpt-thinking");
  engineBusy=true;
  engineCandidates=[];
- botReplyDueAt=Date.now()+3000;
+ const thinkTime=selectedBot==="tempo"?850:3000;
+ botReplyDueAt=Date.now()+thinkTime;
  configureStrength();
  engine.postMessage("position fen "+game.fen());
- engine.postMessage("go movetime 3000");
+ engine.postMessage("go movetime "+thinkTime);
  setStatus(botName+" is thinking…");
 }
 
@@ -2313,20 +2375,36 @@ function blunderChanceForElo(){
 function chooseBotMove(topMove){
  const legal=game.moves({verbose:true});
  if(!legal.length)return topMove;
- // At beginner levels, intentionally make frequent poor moves. Every move is
- // still legal, but it may hang material, miss a tactic, or ignore a threat.
- if(Math.random()<blunderChanceForElo()){
-  const random=legal[Math.floor(Math.random()*legal.length)];
-  return uci(random);
+ if(selectedBot==="chatgpt"){
+  const ranked=engineCandidates.filter(c=>c&&c.uci&&legal.some(m=>uci(m)===c.uci)).sort((a,b)=>(b.score??-99999)-(a.score??-99999));
+  const roll=Math.random();
+  if(roll<0.82&&ranked.length)return ranked[0].uci;
+  if(roll<0.96&&ranked.length)return ranked[Math.min(ranked.length-1,1+Math.floor(Math.random()*Math.min(3,ranked.length-1)))].uci;
+  return uci(legal[Math.floor(Math.random()*legal.length)]);
  }
+ // Each personality keeps its own published rating: weaker bots still make
+ // rating-appropriate mistakes before their personality changes move preference.
+ if(Math.random()<blunderChanceForElo())return uci(legal[Math.floor(Math.random()*legal.length)]);
  const candidates=engineCandidates.filter(c=>c&&c.uci&&legal.some(m=>uci(m)===c.uci));
  if(!candidates.length)return topMove;
  candidates.sort((a,b)=>(b.score??-99999)-(a.score??-99999));
- // Keep 1000–1200 noticeably stronger than beginner settings, while still
- // occasionally selecting a lower-ranked engine candidate.
  const roll=Math.random();
- const index=elo<=500?Math.floor(Math.random()*4):elo<=900?(roll<.76?0:roll<.92?1:roll<.98?2:3):elo<=1200?(roll<.82?0:roll<.94?1:roll<.985?2:3):roll<.90?0:roll<.98?1:2;
- return candidates[Math.min(index,candidates.length-1)].uci;
+ let index=elo<=500?Math.floor(Math.random()*4):elo<=900?(roll<.76?0:roll<.92?1:roll<.98?2:3):elo<=1200?(roll<.82?0:roll<.94?1:roll<.985?2:3):roll<.90?0:roll<.98?1:2;
+ const ranked=candidates.slice(0,Math.min(4,candidates.length));
+ if(selectedBot==="tempo"){
+  // Tempo prefers forcing, active moves from the engine's near-best choices.
+  const active=ranked.map(c=>({c,m:legal.find(m=>uci(m)===c.uci)})).filter(x=>x.m&&(x.m.san.includes("x")||x.m.san.includes("+")||x.m.san.includes("#")));
+  if(active.length&&Math.random()<.78)return active[Math.floor(Math.random()*active.length)].c.uci;
+ }else if(selectedBot==="duolingo"){
+  // Duolingo remains engine-led, but slightly favors moves that create a threat
+  // while the engine score keeps its defensive soundness in the selection.
+  const active=ranked.map(c=>({c,m:legal.find(m=>uci(m)===c.uci)})).filter(x=>x.m&&(x.m.san.includes("x")||x.m.san.includes("+")||x.m.san.includes("#")));
+  if(active.length&&Math.random()<.48)return active[Math.floor(Math.random()*active.length)].c.uci;
+ }else if(selectedBot==="bob"){
+  // Bob uses the ordinary strength-based choice: no special aggression bias.
+  index=Math.min(index,ranked.length-1);
+ }
+ return ranked[Math.min(index,ranked.length-1)].uci;
 }
 
 function onEngineMessage(line){
@@ -2387,12 +2465,8 @@ function onEngineMessage(line){
 
 function engineMove(){
  if(!gameStarted||game.isGameOver()||game.turn()===humanColor)return;
- if(selectedBot==="chatgpt"){
-  if(botMoveTimer)clearTimeout(botMoveTimer);
-  botMoveTimer=setTimeout(()=>{botMoveTimer=null;const legal=game.moves({verbose:true});if(!legal.length)return;makeMove(legal[Math.floor(Math.random()*legal.length)]);},650);
-  setStatus("ChatGPT is inventing new chess rules…");return;
- }
- if(!engineReady)return;
+ if(!engineReady||!engine)return;
+ if(selectedBot==="chatgpt")setStatus("ChatGPT is calculating a strong move… then causing chaos.");
  beginBotSearch();
 }
 
@@ -2420,14 +2494,17 @@ function stopClock(){clockRunning=false;clockLastTick=0;}
 function restart(){
  startSequenceToken++;gameStarting=false;
  if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
- engineBusy=false;game.reset();gameStarted=false;clearQueuedPremove();stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;
+ engineBusy=false;game.reset();gameStarted=false;completedGameSaved=false;positionSnapshots=[game.fen()];moveSnapshots=[];chatgptChaosSquares=[];$("topAvatar").classList.remove("chatgpt-thinking");clearQueuedPremove();stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;
  $("endOverlay").classList.remove("visible");$("startOverlay").classList.remove("visible");$("clockStartOverlay").classList.remove("visible");
  renderAll();setStatus("Ready. Press Play game when you are ready.");$("startBtn").disabled=false;$("startBtn").textContent="Play game";
 }
 function undo(){
- if(!game.history().length)return;if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
- engineBusy=false;clearQueuedPremove();if(game.history().length>=2&&game.turn()===humanColor){game.undo();game.undo();}else game.undo();
- stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;renderAll();setStatus("Move undone.");
+ if(!moveSnapshots.length)return;if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
+ engineBusy=false;clearQueuedPremove();
+ const count=moveSnapshots.length>=2&&game.turn()===humanColor?2:1;
+ const keep=Math.max(0,positionSnapshots.length-1-count),fen=positionSnapshots[keep]||new Chess().fen();
+ game.load(fen);positionSnapshots=positionSnapshots.slice(0,keep+1);moveSnapshots=moveSnapshots.slice(0,keep);completedGameSaved=false;chatgptChaosSquares=[];
+ stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=moveSnapshots.length?{from:moveSnapshots.at(-1).from,to:moveSnapshots.at(-1).to}:null;renderAll();setStatus("Move undone.");
 }
 function applyNewGame(){
  humanColor=chosenColor;
@@ -2436,7 +2513,7 @@ function applyNewGame(){
 }
 async function startGame(){
  if(gameStarted||gameStarting)return;
- if(!engineReady&&selectedBot!=="chatgpt"){setStatus(botName+" is still loading. Please wait a moment.");return;}
+ if(!engineReady||!engine){setStatus(botName+" is still loading. Please wait a moment.");return;}
 
  // Apply the side selection at the moment the user starts the game.
  // The chess starting position always has White to move. If the player
@@ -2447,6 +2524,7 @@ async function startGame(){
  if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
  engineBusy=false;
  game.reset();
+ completedGameSaved=false;positionSnapshots=[game.fen()];moveSnapshots=[];chatgptChaosSquares=[];
  clearSelection();
  clearArrows();
  lastMove=null;
@@ -2587,7 +2665,7 @@ $("copyInviteBtn").onclick=async ()=>{
 };
 function selectBot(which){
  selectedBot=which;
- const bots={chatgpt:{name:"ChatGPT",elo:1},tempo:{name:"Tempo",elo:300},bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000}};
+ const bots={chatgpt:{name:"ChatGPT",elo:1200},tempo:{name:"Tempo",elo:300},bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000}};
  const fixed=bots[which];
  botName=fixed?fixed.name:"Computer";
  $("computerBotCard").classList.toggle("selected",which==="computer");
@@ -2611,14 +2689,14 @@ $("botElo").addEventListener("input",event=>{
 });
 $("botPlayBtn").onclick=()=>{
  if(online)leaveOnline();
- const fixedBotRatings={chatgpt:1,tempo:300,bob:700,duolingo:1000};
+ const fixedBotRatings={chatgpt:1200,tempo:300,bob:700,duolingo:1000};
  if(Object.prototype.hasOwnProperty.call(fixedBotRatings,selectedBot))elo=fixedBotRatings[selectedBot];
  else elo=Number($("botElo").value);
  $("elo").value=elo;$("eloValue").textContent=elo+" ELO";
  showPage("game");
  applyNewGame();
- if(selectedBot==="chatgpt"){startGame();}
- else {if(!engine)initEngine();if(engineReady)startGame();else {startWhenEngineReady=true;setStatus("Loading Stockfish…");}}
+ if(!engine)initEngine();
+ if(engineReady)startGame();else {startWhenEngineReady=true;setStatus("Loading Stockfish…");}
 };
 $("aiChoice").onclick=()=>{
  if(online)leaveOnline();
