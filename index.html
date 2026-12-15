@@ -57,8 +57,13 @@ button:hover{filter:brightness(1.15)}
 .premove-toggle small{font-size:12px;color:var(--muted);font-weight:400}
 button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:var(--accent);color:#24200f}
-/* These controls stay yellow with black text in both light and dark mode. */
-.primary,#createRoomBtn,#randomMatchBtn,#startBtn,.colors button{background-color:#e5b400 !important;color:#000000 !important;}
+/* High-contrast controls in both appearance modes. */
+.primary,#createRoomBtn,#randomMatchBtn,#startBtn,.colors button{background-color:#e5b400 !important;color:#000000 !important;transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease,filter .16s ease;}
+.primary:hover,#createRoomBtn:hover,#randomMatchBtn:hover,#startBtn:hover,.colors button:hover{background-color:#ffd43b !important;color:#111 !important;filter:none;box-shadow:0 0 0 2px #e5b40088,0 5px 16px #e5b40044;transform:translateY(-1px)}
+.primary:active,#createRoomBtn:active,#randomMatchBtn:active,#startBtn:active,.colors button:active{transform:translateY(0) scale(.98)}
+.colors button{border:2px solid transparent;min-height:42px}
+.colors button.active,.colors button[aria-pressed="true"]{border:2px solid #171717 !important;outline:3px solid #f4c928 !important;outline-offset:1px;box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #fff !important;font-weight:900;transform:translateY(-1px)}
+:root.dark-mode .colors button.active,:root.dark-mode .colors button[aria-pressed="true"]{border-color:#fff !important;outline-color:#f4c928 !important;box-shadow:inset 0 0 0 2px #171717,0 0 0 1px #f4c928 !important}
 .active{outline:2px solid var(--accent)}
 header{display:none}
 .brand{font-size:24px;font-weight:850;letter-spacing:-1px;color:white}
@@ -89,8 +94,18 @@ main{max-width:1320px;margin:24px auto;padding:0 20px;display:grid;grid-template
 .square.premove-queued .piece-image{filter:drop-shadow(0 0 2px #7d1111)}
 .square.chaos-flash{animation:chatgpt-chaos-flash .72s cubic-bezier(.2,.8,.2,1)}
 @keyframes chatgpt-chaos-flash{0%{box-shadow:inset 0 0 0 0 #10a37f00;filter:brightness(1)}22%{box-shadow:inset 0 0 0 7px #10a37f;filter:brightness(1.65)}60%{box-shadow:inset 0 0 0 3px #d7a9ff;filter:brightness(1.25)}100%{box-shadow:inset 0 0 0 0 #10a37f00;filter:brightness(1)}}
-.board.chatgpt-chaos-pulse{animation:chatgpt-board-pulse .48s ease}
-@keyframes chatgpt-board-pulse{0%{transform:scale(1)}35%{transform:scale(1.012) rotate(-.35deg)}70%{transform:scale(.995) rotate(.25deg)}100%{transform:scale(1)}}
+.board.chatgpt-chaos-pulse{animation:chatgpt-board-pulse .9s cubic-bezier(.18,.8,.25,1);box-shadow:0 0 0 3px #10a37f,0 0 22px 9px #10a37f99,0 0 55px 18px #b54cff66}
+.board.chatgpt-chaos-pulse:before{content:"";position:absolute;inset:0;z-index:15;pointer-events:none;background:linear-gradient(115deg,transparent 10%,#10a37f44 38%,#e7a8ff55 52%,transparent 78%);background-size:240% 100%;animation:chatgpt-scan .85s ease-out}
+.board.chatgpt-chaos-pulse:after{content:"";position:absolute;inset:0;z-index:14;pointer-events:none;border:5px solid #10a37f;box-shadow:inset 0 0 35px #10a37f99;animation:chatgpt-rift .9s ease-out forwards}
+@keyframes chatgpt-board-pulse{0%{transform:scale(1) rotate(0);filter:none}14%{transform:scale(1.025) rotate(-.65deg);filter:saturate(1.8)}28%{transform:scale(.99) rotate(.5deg)}45%{transform:scale(1.018) rotate(-.25deg);filter:contrast(1.15)}68%{transform:scale(1.004)}100%{transform:scale(1);filter:none}}
+@keyframes chatgpt-scan{0%{background-position:120% 0;opacity:0}25%{opacity:1}100%{background-position:-130% 0;opacity:0}}
+@keyframes chatgpt-rift{0%{opacity:0;transform:scale(.92);border-width:12px}25%{opacity:1}100%{opacity:0;transform:scale(1.04);border-width:1px}}
+body.chatgpt-screen-shake{animation:chatgpt-screen-shake .42s ease}
+@keyframes chatgpt-screen-shake{0%,100%{transform:translate(0)}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,-1px)}60%{transform:translate(3px,2px)}75%{transform:translate(-1px,1px)}}
+.chatgpt-chaos-toast{position:fixed;left:50%;top:22px;z-index:250;transform:translate(-50%,-24px) scale(.82);opacity:0;pointer-events:none;padding:13px 20px;border:1px solid #5bf0c5;border-radius:15px;background:linear-gradient(120deg,#071b18f5,#241033f5);color:#eafff8;box-shadow:0 12px 45px #0009,0 0 24px #10a37f77;text-align:center;min-width:min(340px,calc(100vw - 32px));transition:opacity .22s ease,transform .32s cubic-bezier(.2,1.4,.4,1)}
+.chatgpt-chaos-toast.visible{opacity:1;transform:translate(-50%,0) scale(1)}
+.chatgpt-chaos-toast strong{display:block;font-size:14px;letter-spacing:1.8px;color:#65ffd1;text-transform:uppercase}
+.chatgpt-chaos-toast span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#eee}
 .piece-image{display:block;width:77%;height:77%;object-fit:contain;pointer-events:none;user-select:none;z-index:3;transform:scale(1.43);transition:none}
 .piece-image[hidden]{display:none}
 .square.selected .piece-image{transform:translateY(-13%) scale(1.43);filter:none;z-index:8}
@@ -165,7 +180,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .promo-box button{font-size:34px;padding:10px}
 footer{max-width:1320px;margin:0 auto;padding:0 20px 24px;color:var(--muted);font-size:11px}
 .left-sidebar{position:fixed;left:0;top:0;bottom:0;width:210px;background:var(--sidebar);border-right:1px solid var(--line);padding:22px 14px;z-index:50;display:flex;flex-direction:column;gap:12px}
-.sidebar-logo{font-size:27px;font-weight:900;letter-spacing:-1.5px;color:var(--text);padding:4px 12px 24px}.sidebar-logo>span:last-child{color:#d4a400}.sidebar-logo .chess-rgb{display:inline-block;background:linear-gradient(100deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#d500f9,#ff1744);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:chess-rgb-flow 4s linear infinite;filter:drop-shadow(0 0 5px #00d9ff88)}@keyframes chess-rgb-flow{to{background-position:300% 0}}
+.sidebar-logo{font-size:27px;font-weight:900;letter-spacing:-1.5px;color:var(--text);padding:4px 12px 24px;cursor:pointer;width:max-content;max-width:100%;border-radius:10px;transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s ease,background .22s ease;user-select:none}.sidebar-logo:hover{transform:translateY(-2px) scale(1.045);filter:drop-shadow(0 0 9px #00c8ff99);background:#ffffff0b}.sidebar-logo:active{transform:translateY(0) scale(.97)}.sidebar-logo:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.sidebar-logo>span:last-child{color:#d4a400}.sidebar-logo .chess-rgb{display:inline-block;background:linear-gradient(100deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#d500f9,#ff1744);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent!important;animation:chess-rgb-flow 4s linear infinite;filter:drop-shadow(0 0 5px #00d9ff88)}@keyframes chess-rgb-flow{to{background-position:300% 0}}
 .sidebar-nav{display:grid;gap:8px}
 .sidebar-nav button{text-align:left;background:transparent;color:var(--sidebar-text);padding:13px 14px;border-radius:8px}
 .sidebar-nav button.active{background:var(--sidebar-active);outline:0;color:var(--sidebar-active-text)}
@@ -296,8 +311,9 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 </style>
 </head>
 <body>
+<div class="chatgpt-chaos-toast" id="chatgptChaosToast" role="status" aria-live="polite"><strong>ChatGPT broke reality</strong><span id="chatgptChaosToastText">The board is changing…</span></div>
 <aside class="left-sidebar">
- <div class="sidebar-logo"><span class="chess-rgb">Chess</span><span>On</span></div>
+ <div class="sidebar-logo" id="homeLogo" role="button" tabindex="0" aria-label="ChessOn home"><span class="chess-rgb">Chess</span><span>On</span></div>
  <nav class="sidebar-nav">
   <button id="navPlay" class="active">Play</button>
   <button id="navThemes" class="">Themes</button>
@@ -341,11 +357,6 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <span class="bot-card-copy"><strong>ChatGPT</strong><small>1 Elo · Actually plays at 1200 strength, with unpredictable chaos</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
-   <button type="button" class="bot-card" id="melvinBotCard">
-    <img class="blob-art" src="./melvin.png" alt="Melvin">
-    <span class="bot-card-copy"><strong>Melvin</strong><small>1500 Elo · Quiet development, then deadly precision</small></span>
-    <span class="bot-card-arrow">›</span>
-   </button>
    <button type="button" class="bot-card" id="tempoBotCard">
     <img class="blob-art" src="./tempo.png" alt="Tempo">
     <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo · Fast, reckless attacker</small></span>
@@ -361,6 +372,11 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <span class="bot-card-copy"><strong>Duolingo</strong><small>1000 Elo · Attacks while keeping its guard up</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
+   <button type="button" class="bot-card" id="melvinBotCard">
+    <img class="blob-art" src="./melvin.png" alt="Melvin">
+    <span class="bot-card-copy"><strong>Melvin</strong><small>1500 Elo · Quiet development, then deadly precision</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
    <button type="button" class="bot-card selected" id="computerBotCard">
     <div class="bot-card-art computer-art"><span class="computer-screen"></span><span class="computer-base"></span></div>
     <span class="bot-card-copy"><strong>Computer</strong><small>Custom rating · 1–3200 Elo</small></span>
@@ -373,7 +389,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <h2>Computer</h2>
     <p>Choose any strength you like. The computer will adjust its play to your selected Elo.</p>
     <label for="botElo">Bot rating</label>
-    <div class="bot-elo-line"><strong id="botEloValue">1500 Elo</strong><span>1–3200</span></div>
+    <div class="bot-elo-line"><strong id="botEloValue">1179 Elo</strong><span>1–3200</span></div>
     <input id="botElo" type="range" min="1" max="3200" step="1" value="1500">
    </div>
    <div id="bobBotDetails" hidden="">
@@ -406,8 +422,8 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <div class="bot-side-picker">
     <label>Play as</label>
     <div class="colors">
-     <button type="button" data-color="w" class="active">White</button>
-     <button type="button" data-color="b">Black</button>
+     <button type="button" data-color="w" class="" aria-pressed="false">White</button>
+     <button type="button" data-color="b" aria-pressed="true" class="active">Black</button>
     </div>
    </div>
    <button type="button" class="primary bot-play-button" id="botPlayBtn">Play</button>
@@ -632,13 +648,13 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <div class="setup ai-only">
    <label>Choose your side</label>
    <div class="colors">
-    <button data-color="w" class="active">White</button>
-    <button data-color="b">Black</button>
+    <button data-color="w" class="" aria-pressed="false">White</button>
+    <button data-color="b" aria-pressed="true" class="active">Black</button>
    </div>
    <label for="elo">Bot strength</label>
    <div class="range-row">
     <span>1</span>
-    <span class="elo-number" id="eloValue">1500 ELO</span>
+    <span class="elo-number" id="eloValue">1179 ELO</span>
     <span>3200</span>
    </div>
    <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
@@ -817,6 +833,10 @@ let positionSnapshots=[game.fen()];
 let moveSnapshots=[];
 let completedGameSaved=false;
 let chatgptChaosSquares=[];
+let chatgptToastTimer=null;
+let checkmatePopupTimer=null;
+let fallbackBotTimer=null;
+let engineFailed=false;
 let engine=null;
 let engineReady=false;
 let engineBusy=false;
@@ -1611,7 +1631,7 @@ function updateLabels(){
  for(const slot of ["top","bottom"]){
   const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";avatar.innerHTML="";
  }
- const botAssets={bob:{file:"bob.png",name:"Bob"},duolingo:{file:"duolingo.png",name:"Duolingo"},tempo:{file:"tempo.png",name:"Tempo"}};
+ const botAssets={bob:{file:"bob.png",name:"Bob"},duolingo:{file:"duolingo.png",name:"Duolingo"},tempo:{file:"tempo.png",name:"Tempo"},melvin:{file:"melvin.png",name:"Melvin"}};
  const botAvatar=$("topAvatar");
  if(selectedBot==="chatgpt"){
   botAvatar.classList.add("bot-avatar");
@@ -1752,10 +1772,13 @@ function makeMove(move,animate=true){
  updateOpening();clearSelection();clearArrows();renderAll();
  if(animate)animateBoardMove(made.from,made.to,made);
  if(chaosEvents.length){
-  $("board").classList.remove("chatgpt-chaos-pulse");void $("board").offsetWidth;$("board").classList.add("chatgpt-chaos-pulse");
-  setTimeout(()=>{$("board").classList.remove("chatgpt-chaos-pulse");chatgptChaosSquares=[];renderBoard();},780);
+  const board=$("board");board.classList.remove("chatgpt-chaos-pulse");void board.offsetWidth;board.classList.add("chatgpt-chaos-pulse");
+  document.body.classList.remove("chatgpt-screen-shake");void document.body.offsetWidth;document.body.classList.add("chatgpt-screen-shake");
+  const toast=$("chatgptChaosToast");$("chatgptChaosToastText").textContent=chaosEvents.join(" · ");toast.classList.remove("visible");void toast.offsetWidth;toast.classList.add("visible");
+  if(chatgptToastTimer)clearTimeout(chatgptToastTimer);
+  chatgptToastTimer=setTimeout(()=>{toast.classList.remove("visible");board.classList.remove("chatgpt-chaos-pulse");document.body.classList.remove("chatgpt-screen-shake");chatgptChaosSquares=[];renderBoard();},1550);
  }
- if(game.isGameOver()){clearQueuedPremove();clockRunning=false;showGameOver();return;}
+ if(game.isGameOver()){clearQueuedPremove();clockRunning=false;gameStarted=false;showGameOver();return;}
  if(game.turn()===humanColor)tryQueuedPremove();else engineMove();
  if(chaosEvents.length)setStatus("ChatGPT chaos: "+chaosEvents.join(", ")+"!");
 }
@@ -1973,9 +1996,15 @@ function failReviewQueue(message){
  if(reviewRecord&&ids.has(reviewRecord.id)){reviewRecord=records.find(x=>x.id===reviewRecord.id)||reviewRecord;renderReview()}
 }
 
-function showGameOver(){
+function showGameOver(showNow=false){
  gameStarted=false;clockRunning=false;
  saveCompletedGame();
+ if(game.isCheckmate()&&!showNow){
+  if(checkmatePopupTimer)return;
+  setStatus("Checkmate!");
+  checkmatePopupTimer=setTimeout(()=>{checkmatePopupTimer=null;showGameOver(true);},2000);
+  return;
+ }
  const title=online?.resigned?"Resignation":game.isCheckmate()?"Checkmate!":game.isStalemate()?"Stalemate": "Game over";
  const message=online?.resigned?`${sideName(online.resigned === "w" ? "b" : "w")} wins by resignation.`:gameOverText();
  $("endTitle").textContent=title;$("endMessage").textContent=message;$("endOverlay").classList.add("visible");
@@ -2328,10 +2357,13 @@ function initEngine(){
   engine.onmessage=event=>onEngineMessage(String(event.data));
 
   engine.onerror=()=>{
-   engineReady=false;
-   engine.terminate();
+   engineReady=false;engineFailed=true;engineBusy=false;
+   try{engine?.terminate();}catch{}
    engine=null;
-   if (!online?.code) setStatus("Could not load "+botName+". Check your engine folder and reload.");
+   if(!online?.code){
+    setStatus(botName+"'s engine hiccupped. Using a legal fallback move so the game can continue.");
+    if(gameStarted&&game.turn()!==humanColor&&!game.isGameOver())scheduleFallbackBotMove();
+   }
   };
 
   engine.postMessage("uci");
@@ -2364,7 +2396,13 @@ function beginBotSearch(){
  const thinkTime=selectedBot==="tempo"?850:3000;
  botReplyDueAt=Date.now()+thinkTime;
  configureStrength();
- engine.postMessage("position fen "+game.fen());
+ let searchFen=game.fen();
+ if(selectedBot==="chatgpt"){
+  // Chaos can leave stale castling/en-passant metadata. Strip those rights for
+  // Stockfish's search position; the live chess.js game remains untouched.
+  const parts=searchFen.split(" ");if(parts.length>=4){parts[2]="-";parts[3]="-";searchFen=parts.join(" ");}
+ }
+ engine.postMessage("position fen "+searchFen);
  engine.postMessage("go movetime "+thinkTime);
  setStatus(botName+" is thinking…");
 }
@@ -2441,8 +2479,16 @@ function chooseBotMove(topMove){
   const active=ranked.map(c=>({c,m:legal.find(m=>uci(m)===c.uci)})).filter(x=>x.m&&(x.m.san.includes("x")||x.m.san.includes("+")||x.m.san.includes("#")));
   if(active.length&&Math.random()<.48)return active[Math.floor(Math.random()*active.length)].c.uci;
  }else if(selectedBot==="bob"){
-  // Bob uses the ordinary strength-based choice: no special aggression bias.
-  index=Math.min(index,ranked.length-1);
+  // Bob remains a 700-Elo human-like opponent, but no longer throws away
+  // moves by selecting a completely random legal move. He mostly chooses
+  // among the engine's strongest continuations with occasional inaccuracies.
+  if(Math.random()<0.035){
+   const alternatives=ranked.slice(1,Math.min(4,ranked.length));
+   if(alternatives.length)return alternatives[Math.floor(Math.random()*alternatives.length)].uci;
+  }
+  const bobRoll=Math.random();
+  const bobIndex=bobRoll<0.76?0:bobRoll<0.94?1:2;
+  return ranked[Math.min(bobIndex,ranked.length-1)].uci;
  }
  return ranked[Math.min(index,ranked.length-1)].uci;
 }
@@ -2503,9 +2549,24 @@ function onEngineMessage(line){
  }
 }
 
+function scheduleFallbackBotMove(){
+ if(fallbackBotTimer||!gameStarted||game.isGameOver()||game.turn()===humanColor)return;
+ fallbackBotTimer=setTimeout(()=>{
+  fallbackBotTimer=null;
+  if(!gameStarted||game.isGameOver()||game.turn()===humanColor)return;
+  const legal=game.moves({verbose:true});if(!legal.length)return;
+  let move;
+  if(selectedBot==="melvin"){
+   // Even in fallback mode Melvin takes a clear capture/check when available.
+   const forcing=legal.filter(m=>m.captured||m.san.includes("+")||m.san.includes("#"));
+   move=forcing.length?forcing[Math.floor(Math.random()*forcing.length)]:legal[Math.floor(Math.random()*legal.length)];
+  }else move=legal[Math.floor(Math.random()*legal.length)];
+  makeMove(move);setStatus(botName+" played "+move.san+" (fallback move).");
+ },650);
+}
 function engineMove(){
  if(!gameStarted||game.isGameOver()||game.turn()===humanColor)return;
- if(!engineReady||!engine)return;
+ if(!engineReady||!engine){scheduleFallbackBotMove();return;}
  if(selectedBot==="chatgpt")setStatus("ChatGPT is calculating a strong move… then causing chaos.");
  beginBotSearch();
 }
@@ -2533,6 +2594,8 @@ function updateEval(score){
 function stopClock(){clockRunning=false;clockLastTick=0;}
 function restart(){
  startSequenceToken++;gameStarting=false;
+ if(checkmatePopupTimer){clearTimeout(checkmatePopupTimer);checkmatePopupTimer=null;}
+ if(fallbackBotTimer){clearTimeout(fallbackBotTimer);fallbackBotTimer=null;}
  if(engine)engine.postMessage("stop");if(botMoveTimer){clearTimeout(botMoveTimer);botMoveTimer=null;}
  engineBusy=false;game.reset();gameStarted=false;completedGameSaved=false;positionSnapshots=[game.fen()];moveSnapshots=[];chatgptChaosSquares=[];$("topAvatar").classList.remove("chatgpt-thinking");clearQueuedPremove();stopClock();resetClock();updateOpening();clearSelection();clearArrows();lastMove=null;
  $("endOverlay").classList.remove("visible");$("startOverlay").classList.remove("visible");$("clockStartOverlay").classList.remove("visible");
@@ -2595,7 +2658,9 @@ document.querySelectorAll("[data-color]").forEach(button=>{
  button.addEventListener("click",()=>{
   chosenColor=button.dataset.color==="b"?"b":"w";
   document.querySelectorAll("[data-color]").forEach(item=>{
-   item.classList.toggle("active",item.dataset.color===chosenColor);
+   const selected=item.dataset.color===chosenColor;
+   item.classList.toggle("active",selected);
+   item.setAttribute("aria-pressed",selected?"true":"false");
   });
  });
 });
@@ -2634,6 +2699,10 @@ $("playAgainBtn").onclick=()=>{
 $("goBackBtn").onclick=()=>{
  if (online?.code) leaveOnline();
  else { restart(); showPage("hub"); }
+};
+$("homeLogo").onclick=()=>showPage("hub");
+$("homeLogo").onkeydown=event=>{
+ if(event.key==="Enter"||event.key===" "){event.preventDefault();showPage("hub");}
 };
 $("navPlay").onclick=()=>{
  const returnToGame = activePage === "themes" && themesFromGame;
