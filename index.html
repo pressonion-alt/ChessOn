@@ -251,6 +251,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
 .bot-card.selected{border:2px solid var(--accent);background:var(--panel2)}
 .bot-card-copy{display:grid;gap:5px;flex:1}.bot-card-copy strong{font-size:19px}.bot-card-copy small{font-size:12px;color:var(--muted);font-weight:450}
 .bot-card-arrow{font-size:28px;color:var(--muted)}
+.chatgpt-avatar-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#10a37f;overflow:hidden}.chatgpt-avatar-mark img{width:100%;height:100%;object-fit:contain}.chatgpt-art{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;border-radius:14px;background:#10a37f;overflow:hidden}.chatgpt-art img{width:100%;height:100%;object-fit:contain}.big-chatgpt{width:104px;height:104px;flex:0 0 104px;border-radius:22px}
 .computer-art{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 64px}
 .computer-screen{width:48px;height:37px;border:4px solid #777;border-radius:7px;background:linear-gradient(135deg,#f5d76e,#c99c25);position:relative}
 .computer-screen:after{content:"";position:absolute;left:8px;right:8px;top:10px;height:4px;background:#584a21;border-radius:4px;box-shadow:0 8px 0 #584a21}
@@ -302,7 +303,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
  </nav>
  <div class="sidebar-note">Your chess. Your moves.</div>
 </aside>
-<section class="page" id="playHub">
+<section class="page visible" id="playHub">
  <h1 class="hub-title">Play ChessOn</h1>
  <p class="hub-sub">Choose how you want to play.</p>
  <div class="choice-grid">
@@ -326,17 +327,22 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
   <p class="small" id="onlineLobbyStatus" role="status"></p>
  </div>
 </section>
-<section class="page visible" id="botsPage">
+<section class="page" id="botsPage">
  <h1 class="hub-title">Play Bots</h1>
  <p class="hub-sub">Choose who you want to challenge.</p>
  <div class="bot-layout">
   <div class="bot-list" aria-label="Chess bots">
-   <button type="button" class="bot-card" id="computerBotCard">
-    <div class="bot-card-art computer-art"><span class="computer-screen"></span><span class="computer-base"></span></div>
-    <span class="bot-card-copy"><strong>Computer</strong><small>Set any rating from 1 to 3200 Elo</small></span>
+   <button type="button" class="bot-card" id="chatgptBotCard">
+    <span class="chatgpt-art" aria-hidden="true"><img src="./chatgpt.png" alt="ChatGPT"></span>
+    <span class="bot-card-copy"><strong>ChatGPT</strong><small>1 Elo · Absolute chaos</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
-   <button type="button" class="bot-card selected" id="bobBotCard">
+   <button type="button" class="bot-card" id="tempoBotCard">
+    <img class="blob-art" src="./tempo.png" alt="Tempo">
+    <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo</small></span>
+    <span class="bot-card-arrow">›</span>
+   </button>
+   <button type="button" class="bot-card" id="bobBotCard">
     <img class="blob-art" src="./bob.png" alt="Bob">
     <span class="bot-card-copy"><strong>Bob</strong><small>700 Elo</small></span>
     <span class="bot-card-arrow">›</span>
@@ -346,14 +352,14 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <span class="bot-card-copy"><strong>Duolingo</strong><small>1000 Elo</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
-   <button type="button" class="bot-card" id="tempoBotCard">
-    <img class="blob-art" src="./tempo.png" alt="Tempo">
-    <span class="bot-card-copy"><strong>Tempo</strong><small>300 Elo</small></span>
+   <button type="button" class="bot-card selected" id="computerBotCard">
+    <div class="bot-card-art computer-art"><span class="computer-screen"></span><span class="computer-base"></span></div>
+    <span class="bot-card-copy"><strong>Computer</strong><small>Custom rating · 1–3200 Elo</small></span>
     <span class="bot-card-arrow">›</span>
    </button>
   </div>
   <aside class="bot-detail" id="botDetail">
-   <div id="computerBotDetails" hidden="">
+   <div id="computerBotDetails">
     <div class="bot-detail-kicker">CHESSON BOT</div>
     <h2>Computer</h2>
     <p>Choose any strength you like. The computer will adjust its play to your selected Elo.</p>
@@ -361,7 +367,7 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <div class="bot-elo-line"><strong id="botEloValue">1500 Elo</strong><span>1–3200</span></div>
     <input id="botElo" type="range" min="1" max="3200" step="1" value="1500">
    </div>
-   <div id="bobBotDetails">
+   <div id="bobBotDetails" hidden="">
     <div class="blob-detail-art"><img class="blob-art big-blob" src="./bob.png" alt="Bob"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div><h2>Bob</h2>
     <p>Bob is rated at exactly 700 Elo.</p><div class="fixed-rating">700 <span>ELO</span></div>
@@ -375,6 +381,12 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
     <div class="blob-detail-art"><img class="blob-art big-blob" src="./tempo.png" alt="Tempo"></div>
     <div class="bot-detail-kicker">CHESSON BOT</div><h2>Tempo</h2>
     <p>Tempo is rated at exactly 300 Elo.</p><div class="fixed-rating">300 <span>ELO</span></div>
+   </div>
+   <div id="chatgptBotDetails" hidden="">
+    <div class="blob-detail-art"><span class="chatgpt-art big-chatgpt"><img src="./chatgpt.png" alt="ChatGPT"></span></div>
+    <div class="bot-detail-kicker">CHESSON CHAOS BOT</div><h2>ChatGPT</h2>
+    <p>Rated at 1 Elo. ChatGPT ignores chess rules: it can move pawns backwards, capture its own pieces, promote early, spawn random pieces, and occasionally create surprise checks. Good luck.</p>
+    <div class="fixed-rating">1 <span>ELO</span></div>
    </div>
    <div class="bot-side-picker">
     <label>Play as</label>
@@ -611,13 +623,13 @@ html.lichess-piece-set .review-square img{transform:scale(1.144)}.review-control
    <label for="elo">Bot strength</label>
    <div class="range-row">
     <span>1</span>
-    <span class="elo-number" id="eloValue">700 ELO</span>
+    <span class="elo-number" id="eloValue">1500 ELO</span>
     <span>3200</span>
    </div>
-   <input id="elo" type="range" min="1" max="3200" step="1" value="1500" disabled="">
+   <input id="elo" type="range" min="1" max="3200" step="1" value="1500">
    <button class="primary" id="startBtn" style="width:100%;margin-top:13px">Play game</button>
   </div>
-  <div class="status" id="status" role="status">Engine startup failed: Failed to construct 'Worker': Script at 'file:///C:/Users/KChu1/Downloads/engine/stockfish-19-lite-single.js' cannot be accessed from origin 'null'.</div>
+  <div class="status" id="status" role="status">Computer ready.</div>
   <div id="onlineControls" hidden="">
    <div id="inviteControls" hidden="">
     <label for="inviteLink">Invite link · <span id="activeRoomCode"></span></label>
@@ -1576,6 +1588,7 @@ function updateLabels(){
   const avatar=$(slot+"Avatar");avatar.classList.remove("bot-avatar");avatar.textContent="";
  }
  const botAssets={bob:{file:"bob.png",name:"Bob"},duolingo:{file:"duolingo.png",name:"Duolingo"},tempo:{file:"tempo.png",name:"Tempo"}};
+ if(selectedBot==="chatgpt"){const avatar=$(botSlot+"Avatar");avatar.classList.add("bot-avatar");avatar.innerHTML="<span class=\"chatgpt-avatar-mark\"><img src=\"./chatgpt.png\" alt=\"ChatGPT\"></span>";}
  if(botAssets[selectedBot]){
   const avatar=$(botSlot+"Avatar"),bot=botAssets[selectedBot];avatar.classList.add("bot-avatar");
   avatar.innerHTML='<img src="./'+bot.file+'" alt="'+bot.name+'">';
@@ -1662,6 +1675,25 @@ function showPromotion(from,to){
  $("promoOverlay").style.display="grid";
 }
 
+function applyChatGPTChaos(botColor){
+ const files="abcdefgh",all=[];
+ for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))all.push(sq);}
+ const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+ const events=[];
+ // Backwards pawn shuffle; if it reaches the far edge it promotes instantly.
+ if(Math.random()<0.72){
+  const pawns=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.color===botColor&&p.type==="p")pawns.push(sq);}
+  if(pawns.length){const from=pick(pawns),rank=Number(from[1]),to=from[0]+(botColor==="w"?Math.min(8,rank+1):Math.max(1,rank-1));const target=game.get(to);if(target&&target.color===botColor)game.remove(to);game.remove(from);game.put({type:(to[1]==="8"&&botColor==="w")||(to[1]==="1"&&botColor==="b")?"q":"p",color:botColor},to);events.push("moved a pawn backwards");}
+ }
+ // Sometimes eat one of its own non-king pieces.
+ if(Math.random()<0.48){const friends=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.color===botColor&&p.type!=="k")friends.push(sq);}if(friends.length){game.remove(pick(friends));events.push("ate one of its own pieces");}}
+ // Spawn a completely new piece on a random empty square.
+ if(Math.random()<0.68){const squares=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))squares.push(sq);}if(squares.length){game.put({type:pick(["p","n","b","r","q"]),color:botColor},pick(squares));events.push("spawned a piece");}}
+ // Rarely add a piece that gives the human king an immediate surprise check.
+ if(Math.random()<0.28){const humanKing=(()=>{for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank,p=game.get(sq);if(p&&p.type==="k"&&p.color!==botColor)return sq;}return null;})();if(humanKing){for(let tries=0;tries<50;tries++){const squares=[];for(let rank=1;rank<=8;rank++)for(const file of files){const sq=file+rank;if(!game.get(sq))squares.push(sq);}if(!squares.length)break;const sq=pick(squares);game.put({type:pick(["q","r","b","n"]),color:botColor},sq);if(game.isCheck()){events.push("created a surprise check");break;}game.remove(sq);}}}
+ return events;
+}
+
 function makeMove(move,animate=true){
  if (online?.code) {
   if (online.socket.readyState !== WebSocket.OPEN) return;
@@ -1671,9 +1703,11 @@ function makeMove(move,animate=true){
   return;
  }
  const made=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});if(!made)return;
+ const chaosEvents=selectedBot==="chatgpt"&&made.color!==humanColor?applyChatGPTChaos(made.color):[];
  lastMove={from:made.from,to:made.to};updateOpening();clearSelection();clearArrows();renderAll();if(animate)animateBoardMove(made.from,made.to,made);
  if(game.isGameOver()){clearQueuedPremove();clockRunning=false;showGameOver();return;}
  if(game.turn()===humanColor)tryQueuedPremove();else engineMove();
+ if(chaosEvents.length)setStatus("ChatGPT chaos: "+chaosEvents.join(", ")+"!");
 }
 
 const HISTORY_KEY="chesson-game-history-v1";let reviewRecord=null,reviewPly=0;
@@ -2352,7 +2386,13 @@ function onEngineMessage(line){
 }
 
 function engineMove(){
- if(!gameStarted||!engineReady||game.isGameOver()||game.turn()===humanColor)return;
+ if(!gameStarted||game.isGameOver()||game.turn()===humanColor)return;
+ if(selectedBot==="chatgpt"){
+  if(botMoveTimer)clearTimeout(botMoveTimer);
+  botMoveTimer=setTimeout(()=>{botMoveTimer=null;const legal=game.moves({verbose:true});if(!legal.length)return;makeMove(legal[Math.floor(Math.random()*legal.length)]);},650);
+  setStatus("ChatGPT is inventing new chess rules…");return;
+ }
+ if(!engineReady)return;
  beginBotSearch();
 }
 
@@ -2396,7 +2436,7 @@ function applyNewGame(){
 }
 async function startGame(){
  if(gameStarted||gameStarting)return;
- if(!engineReady){setStatus(botName+" is still loading. Please wait a moment.");return;}
+ if(!engineReady&&selectedBot!=="chatgpt"){setStatus(botName+" is still loading. Please wait a moment.");return;}
 
  // Apply the side selection at the moment the user starts the game.
  // The chess starting position always has White to move. If the player
@@ -2547,17 +2587,18 @@ $("copyInviteBtn").onclick=async ()=>{
 };
 function selectBot(which){
  selectedBot=which;
- const bots={bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000},tempo:{name:"Tempo",elo:300}};
+ const bots={chatgpt:{name:"ChatGPT",elo:1},tempo:{name:"Tempo",elo:300},bob:{name:"Bob",elo:700},duolingo:{name:"Duolingo",elo:1000}};
  const fixed=bots[which];
  botName=fixed?fixed.name:"Computer";
  $("computerBotCard").classList.toggle("selected",which==="computer");
- for(const id of ["bob","duolingo","tempo"]) $(id+"BotCard").classList.toggle("selected",which===id);
+ for(const id of ["chatgpt","tempo","bob","duolingo"]) $(id+"BotCard").classList.toggle("selected",which===id);
  $("computerBotDetails").hidden=which!=="computer";
- for(const id of ["bob","duolingo","tempo"]) $(id+"BotDetails").hidden=which!==id;
+ for(const id of ["chatgpt","bob","duolingo","tempo"]) $(id+"BotDetails").hidden=which!==id;
  if(fixed){elo=fixed.elo;$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
  else {elo=Number($("botElo").value);$("elo").value=elo;$("eloValue").textContent=elo+" ELO";}
  $("elo").disabled=!!fixed;
 }
+$("chatgptBotCard").onclick=()=>selectBot("chatgpt");
 $("computerBotCard").onclick=()=>selectBot("computer");
 $("bobBotCard").onclick=()=>selectBot("bob");
 $("duolingoBotCard").onclick=()=>selectBot("duolingo");
@@ -2570,15 +2611,14 @@ $("botElo").addEventListener("input",event=>{
 });
 $("botPlayBtn").onclick=()=>{
  if(online)leaveOnline();
- const fixedBotRatings={bob:700,duolingo:1000,tempo:300};
+ const fixedBotRatings={chatgpt:1,tempo:300,bob:700,duolingo:1000};
  if(Object.prototype.hasOwnProperty.call(fixedBotRatings,selectedBot))elo=fixedBotRatings[selectedBot];
  else elo=Number($("botElo").value);
  $("elo").value=elo;$("eloValue").textContent=elo+" ELO";
  showPage("game");
  applyNewGame();
- if(!engine)initEngine();
- if(engineReady)startGame();
- else {startWhenEngineReady=true;setStatus("Loading Stockfish…");}
+ if(selectedBot==="chatgpt"){startGame();}
+ else {if(!engine)initEngine();if(engineReady)startGame();else {startWhenEngineReady=true;setStatus("Loading Stockfish…");}}
 };
 $("aiChoice").onclick=()=>{
  if(online)leaveOnline();
