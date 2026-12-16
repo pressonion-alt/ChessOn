@@ -1635,10 +1635,10 @@ function updateLabels(){
  const botAvatar=$("topAvatar");
  if(selectedBot==="chatgpt"){
   botAvatar.classList.add("bot-avatar");
-  botAvatar.innerHTML='<span class="chatgpt-avatar-mark"><img src="./chatgpt.png" alt="ChatGPT"></span>';
+  botAvatar.innerHTML='<span class="chatgpt-avatar-mark"><img src="https://pressonion.github.io/ChessOn/chatgpt.png" alt="ChatGPT"></span>';
  }else if(botAssets[selectedBot]){
   const bot=botAssets[selectedBot];botAvatar.classList.add("bot-avatar");
-  botAvatar.innerHTML='<img src="./'+bot.file+'" alt="'+bot.name+'">';
+  botAvatar.innerHTML='<img src="https://pressonion.github.io/ChessOn/'+bot.file+'" alt="'+bot.name+'">';
  }else{
   botAvatar.classList.add("bot-avatar");
   botAvatar.innerHTML='<span class="computer-art"><span class="computer-screen"></span><span class="computer-base"></span></span>';
